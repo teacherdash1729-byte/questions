@@ -8,9 +8,18 @@ export type Section = {
 export type Topic = {
   id: number;
   section_id: number;
+  code: string | null;
   name: string;
   sort_order: number;
 };
+
+/** "P1-CH2" -> "Pure Year 1 · Chapter 2" style parts. */
+export function chapterInfo(code: string | null) {
+  const m = code?.match(/^([PSM])([12])-CH(\d+)$/i);
+  if (!m) return null;
+  const book = { P: "Pure", S: "Statistics", M: "Mechanics" }[m[1].toUpperCase() as "P" | "S" | "M"];
+  return { book, year: Number(m[2]), chapter: Number(m[3]) };
+}
 
 export type QuestionSummary = {
   id: string;

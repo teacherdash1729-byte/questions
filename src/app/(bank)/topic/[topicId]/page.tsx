@@ -15,9 +15,9 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   const supabase = await createClient();
   const { data: topic } = await supabase
     .from("topics")
-    .select("id, name, sections(id, name)")
+    .select("id, code, name, sections(id, name)")
     .eq("id", id)
-    .maybeSingle<{ id: number; name: string; sections: { id: number; name: string } | null }>();
+    .maybeSingle<{ id: number; code: string | null; name: string; sections: { id: number; name: string } | null }>();
   if (!topic) notFound();
 
   const { data } = await supabase
@@ -41,7 +41,14 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
           { label: topic.name },
         ]}
       />
-      <h1 className="text-2xl font-bold sm:text-3xl">{topic.name}</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">
+        {topic.code && (
+          <span className="mr-2 align-middle rounded-md bg-slate-100 px-2 py-0.5 font-mono text-base text-slate-600">
+            {topic.code}
+          </span>
+        )}
+        {topic.name}
+      </h1>
       <p className="mt-1 mb-5 text-slate-600">
         {all.length} {all.length === 1 ? "question" : "questions"}
       </p>

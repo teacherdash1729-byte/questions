@@ -7,7 +7,7 @@ insert into public.questions
    question_text, mark_scheme_text, solution_text, sort_order)
 select t.id, v.title, v.series, v.paper, v.qn, v.marks, v.difficulty, v.q, v.ms, v.sol, v.sort_order
 from (values
-  ('Differentiation', 'Sample: stationary points', 'Sample', 'Paper 1', '1', 5, 2,
+  ('P1-CH12', 'Sample: stationary points', 'Sample', 'Paper 1', '1', 5, 2,
 $q$The curve $C$ has equation
 $$y = x^3 - 6x^2 + 9x + 2$$
 **(a)** Find $\dfrac{dy}{dx}$. **(2)**
@@ -30,7 +30,7 @@ When $x = 1$: $y = 1 - 6 + 9 + 2 = 6$.
 When $x = 3$: $y = 27 - 54 + 27 + 2 = 2$.
 
 The stationary points are $(1, 6)$ and $(3, 2)$.$sol$, 1),
-  ('Hypothesis testing', 'Sample: binomial test', 'Sample', 'Paper 3', '2', 4, 2,
+  ('S1-CH7', 'Sample: binomial test', 'Sample', 'Paper 3', '2', 4, 2,
 $q$A coin is thought to be biased towards heads. It is spun 20 times and lands heads 15 times.
 
 Test, at the 5% level of significance, whether there is evidence that the coin is biased towards heads. **(4)**$q$,
@@ -46,5 +46,5 @@ Under $H_0$, $X \sim B(20, 0.5)$:
 $$P(X \geqslant 15) = 1 - P(X \leqslant 14) = 1 - 0.9793 = 0.0207$$
 
 Since $0.0207 < 0.05$, the result is significant. Reject $H_0$: there is evidence at the 5% level that the coin is biased towards heads.$sol$, 1)
-) as v(topic_name, title, series, paper, qn, marks, difficulty, q, ms, sol, sort_order)
-join public.topics t on t.name = v.topic_name;
+) as v(topic_code, title, series, paper, qn, marks, difficulty, q, ms, sol, sort_order)
+join public.topics t on t.code = v.topic_code;

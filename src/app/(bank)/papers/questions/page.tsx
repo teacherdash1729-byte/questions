@@ -17,9 +17,12 @@ export default async function PaperQuestionsPage({ searchParams }: PageProps<"/p
       (parseFloat(a.question_number ?? "") || 0) - (parseFloat(b.question_number ?? "") || 0),
   );
 
-  const { data: topics } = await supabase.from("topics").select("id, name");
+  const { data: topics } = await supabase.from("topics").select("id, code, name");
   const topicNames = Object.fromEntries(
-    (topics ?? []).map((t: { id: number; name: string }) => [t.id, t.name]),
+    (topics ?? []).map((t: { id: number; code: string | null; name: string }) => [
+      t.id,
+      t.code ? `${t.code} ${t.name}` : t.name,
+    ]),
   );
 
   const heading = [series, paper].filter(Boolean).join(" · ");
