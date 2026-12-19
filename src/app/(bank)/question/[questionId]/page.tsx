@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AnswerViewer } from "@/components/AnswerViewer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContentBlock, type ContentImage } from "@/components/ContentBlock";
 import type { AssetKind, QuestionAsset } from "@/lib/admin";
@@ -62,6 +63,9 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   ];
 
   const source = questionSource(q);
+  const questionBlock = (
+    <ContentBlock text={q.question_text} images={imagesFor("question", q.question_image)} alt="Question" />
+  );
 
   return (
     <div>
@@ -89,27 +93,29 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
           ) : null}
         </div>
 
-        <ContentBlock text={q.question_text} images={imagesFor("question", q.question_image)} alt="Question" />
+        {questionBlock}
       </article>
 
-      <div className="mt-5 space-y-4">
-        <Reveal title="Mark scheme" tone="amber">
+      <AnswerViewer
+        title={questionLabel(q)}
+        question={questionBlock}
+        markScheme={
           <ContentBlock
             text={q.mark_scheme_text}
             images={imagesFor("mark_scheme", q.mark_scheme_image)}
             alt="Mark scheme"
             lazy
           />
-        </Reveal>
-        <Reveal title="Worked solution" tone="emerald">
+        }
+        solution={
           <ContentBlock
             text={q.solution_text}
             images={imagesFor("solution", q.solution_image)}
             alt="Worked solution"
             lazy
           />
-        </Reveal>
-      </div>
+        }
+      />
 
       <div className="mt-8 flex items-center justify-between gap-3">
         {prevId ? (
@@ -134,30 +140,5 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
         )}
       </div>
     </div>
-  );
-}
-
-const TONES = {
-  amber: "border-amber-200 bg-amber-50 [&>summary]:text-amber-900",
-  emerald: "border-emerald-200 bg-emerald-50 [&>summary]:text-emerald-900",
-};
-
-function Reveal({
-  title,
-  tone,
-  children,
-}: {
-  title: string;
-  tone: keyof typeof TONES;
-  children: React.ReactNode;
-}) {
-  return (
-    <details className={`reveal overflow-hidden rounded-2xl border ${TONES[tone]}`}>
-      <summary className="flex items-center gap-2 px-5 py-4 font-semibold sm:px-8">
-        <span className="chevron inline-block">▸</span>
-        Show {title.toLowerCase()}
-      </summary>
-      <div className="border-t border-black/5 bg-white px-5 py-5 sm:px-8">{children}</div>
-    </details>
   );
 }
