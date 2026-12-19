@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 const ZOOM = 2.5;
-const LENS = 170; // lens diameter in px
+const MAX_LENS = 260; // lens diameter in px, smaller on narrow images
 
 /**
  * A page image with a magnifying glass. Tap the 🔍 button, then drag a finger
@@ -37,6 +37,7 @@ export function MagnifiableImage({
     setLens({ x, y, w: r.width, h: r.height, touch: e.pointerType !== "mouse" });
   }
 
+  const LENS = lens ? Math.min(MAX_LENS, Math.round(lens.w * 0.8)) : MAX_LENS;
   // Above the finger on touch screens, centred on the pointer with a mouse.
   const lift = lens?.touch ? LENS * 0.75 : 0;
 
