@@ -118,7 +118,7 @@ export function UploadForm({ chapters, existing }: { chapters: ChapterOption[]; 
 
   const working = status.kind === "working";
   const input =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:border-indigo-500 focus:outline-none read-only:bg-slate-50";
+    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:border-harrow-500 focus:outline-none read-only:bg-slate-50";
 
   return (
     <form key={formKey} onSubmit={onSubmit} className="space-y-6">
@@ -220,7 +220,7 @@ export function UploadForm({ chapters, existing }: { chapters: ChapterOption[]; 
                   [kind]: [...(e.target.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
                 }))
               }
-              className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700 hover:file:bg-indigo-100"
+              className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-harrow-50 file:px-3 file:py-2 file:text-harrow-700 hover:file:bg-harrow-100"
             />
           </Field>
         ))}
@@ -230,7 +230,7 @@ export function UploadForm({ chapters, existing }: { chapters: ChapterOption[]; 
         <button
           type="submit"
           disabled={working}
-          className="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="rounded-lg bg-harrow-600 px-5 py-2.5 font-medium text-white hover:bg-harrow-700 disabled:opacity-60"
         >
           {working ? "Working…" : existing ? "Save changes" : "Upload question"}
         </button>

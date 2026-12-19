@@ -39,7 +39,7 @@ export default async function SectionPage({ params }: PageProps<"/section/[secti
 
   return (
     <div>
-      <Breadcrumbs items={[{ href: "/", label: "Topics" }, { label: section.name }]} />
+      <Breadcrumbs items={[{ href: "/", label: "Chapters" }, { label: section.name }]} />
       <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{section.name}</h1>
       <div className="space-y-8">
         {topics.map((topic) => (

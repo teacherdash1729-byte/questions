@@ -21,7 +21,7 @@ export function QuestionList({
           <li key={q.id}>
             <Link
               href={`/question/${q.id}`}
-              className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-indigo-50"
+              className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-harrow-50"
             >
               <span className="min-w-0">
                 <span className="block font-medium text-slate-900">{questionLabel(q)}</span>
@@ -36,7 +36,7 @@ export function QuestionList({
                   </span>
                 ) : null}
                 {q.marks ? (
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-medium text-indigo-700">
+                  <span className="rounded-full bg-harrow-100 px-2 py-0.5 font-medium text-harrow-700">
                     {q.marks} {q.marks === 1 ? "mark" : "marks"}
                   </span>
                 ) : null}

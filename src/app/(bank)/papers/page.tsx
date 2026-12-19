@@ -37,10 +37,10 @@ export default async function PapersPage() {
                   <li key={`${series}-${p.paper}`}>
                     <Link
                       href={`/papers/questions?${qs}`}
-                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-indigo-300"
+                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm hover:border-harrow-300"
                     >
                       <span className="font-medium">{p.paper ?? "Other"}</span>
-                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">
+                      <span className="rounded-full bg-harrow-100 px-2 py-0.5 text-xs text-harrow-700">
                         {p.question_count}
                       </span>
                     </Link>

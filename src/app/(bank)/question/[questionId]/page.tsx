@@ -6,7 +6,7 @@ import { ContentBlock } from "@/components/ContentBlock";
 import type { AssetKind } from "@/lib/admin";
 import { loadQuestionImages } from "@/lib/questionImages";
 import { createClient } from "@/lib/supabase/server";
-import { questionLabel, questionSource, type Question } from "@/lib/types";
+import { pearsonBook, questionLabel, questionSource, type Question } from "@/lib/types";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -49,15 +49,15 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
     <ContentBlock text={q.question_text} images={imagesFor("question")} alt="Question" />
   );
 
+  const book = pearsonBook(q.topics?.code ?? null);
+
   return (
     <div>
       <Breadcrumbs
         items={[
-          { href: "/", label: "Topics" },
-          ...(q.topics?.sections
-            ? [{ href: `/section/${q.topics.sections.id}`, label: q.topics.sections.name }]
-            : []),
-          ...(q.topics ? [{ href: `/topic/${q.topics.id}`, label: q.topics.code ? `${q.topics.code} ${q.topics.name}` : q.topics.name }] : []),
+          { href: "/", label: "Chapters" },
+          ...(book ? [{ href: `/#${book.key.toLowerCase()}`, label: book.title }] : []),
+          ...(q.topics ? [{ href: `/topic/${q.topics.id}`, label: q.topics.name }] : []),
           { label: questionLabel(q) },
         ]}
       />
@@ -69,7 +69,7 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
             {q.title && source && <p className="mt-1 text-sm text-slate-500">{source}</p>}
           </div>
           {q.marks ? (
-            <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium text-indigo-700">
+            <span className="rounded-full bg-harrow-100 px-3 py-1 text-sm font-medium text-harrow-700">
               {q.marks} {q.marks === 1 ? "mark" : "marks"}
             </span>
           ) : null}
@@ -113,7 +113,7 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
         {nextId ? (
           <Link
             href={`/question/${nextId}`}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-harrow-600 px-4 py-2 text-sm font-medium text-white hover:bg-harrow-700"
           >
             Next question →
           </Link>
