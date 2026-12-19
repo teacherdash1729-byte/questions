@@ -80,23 +80,42 @@ create or replace view public.paper_question_counts with (security_invoker = tru
   where published and series is not null
   group by series, paper;
 
--- ---------- Security: only signed-in users can read -------------------
+-- ---------- Security: only signed-in Harrow users can read ------------
+
+-- The email domains allowed in. Keep in step with NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS
+-- in Vercel. To add a domain: array['harrowschool.org.uk', 'another.domain']
+create or replace function public.allowed_email_domains() returns text[]
+language sql immutable set search_path = '' as $$
+  select array['harrowschool.org.uk']
+$$;
+
+-- True when the signed-in user's email is on an allowed domain.
+create or replace function public.is_allowed_user() returns boolean
+language sql stable set search_path = '' as $$
+  select coalesce(
+    split_part(lower(auth.jwt() ->> 'email'), '@', 2) = any (public.allowed_email_domains()),
+    false
+  )
+$$;
 
 alter table public.sections  enable row level security;
 alter table public.topics    enable row level security;
 alter table public.questions enable row level security;
 
 drop policy if exists "Signed-in users can read sections" on public.sections;
-create policy "Signed-in users can read sections" on public.sections
-  for select to authenticated using (true);
+drop policy if exists "Harrow users can read sections" on public.sections;
+create policy "Harrow users can read sections" on public.sections
+  for select to authenticated using ((select public.is_allowed_user()));
 
 drop policy if exists "Signed-in users can read topics" on public.topics;
-create policy "Signed-in users can read topics" on public.topics
-  for select to authenticated using (true);
+drop policy if exists "Harrow users can read topics" on public.topics;
+create policy "Harrow users can read topics" on public.topics
+  for select to authenticated using ((select public.is_allowed_user()));
 
 drop policy if exists "Signed-in users can read published questions" on public.questions;
-create policy "Signed-in users can read published questions" on public.questions
-  for select to authenticated using (published);
+drop policy if exists "Harrow users can read published questions" on public.questions;
+create policy "Harrow users can read published questions" on public.questions
+  for select to authenticated using (published and (select public.is_allowed_user()));
 
 -- Nobody can add, change or delete rows through the website.
 -- You (Steve) edit content in the Supabase Table Editor, which bypasses these rules.
@@ -108,7 +127,7 @@ grant select on public.sections, public.topics, public.questions,
 
 -- ---------- Image storage --------------------------------------------
 -- A private bucket for question, mark scheme and solution images.
--- Upload in Supabase > Storage > question-images, then put the file's path
+-- Only Harrow users can view them. Upload in Supabase > Storage > question-images, then put the file's path
 -- (e.g. "2022-june/p1-q5.png") in question_image / mark_scheme_image / solution_image.
 
 insert into storage.buckets (id, name, public)
@@ -116,8 +135,10 @@ values ('question-images', 'question-images', false)
 on conflict (id) do nothing;
 
 drop policy if exists "Signed-in users can view question images" on storage.objects;
-create policy "Signed-in users can view question images" on storage.objects
-  for select to authenticated using (bucket_id = 'question-images');
+drop policy if exists "Harrow users can view question images" on storage.objects;
+create policy "Harrow users can view question images" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'question-images' and (select public.is_allowed_user()));
 
 -- ---------- Starting sections and topics (Edexcel 9MA0) --------------
 

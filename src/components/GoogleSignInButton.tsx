@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ALLOWED_EMAIL_DOMAIN } from "@/lib/supabase/env";
+import { ALLOWED_EMAIL_DOMAINS } from "@/lib/supabase/env";
 
 export function GoogleSignInButton({ next }: { next?: string }) {
   const [loading, setLoading] = useState(false);
@@ -21,7 +21,8 @@ export function GoogleSignInButton({ next }: { next?: string }) {
         redirectTo: redirectTo.toString(),
         queryParams: {
           prompt: "select_account",
-          ...(ALLOWED_EMAIL_DOMAIN ? { hd: ALLOWED_EMAIL_DOMAIN } : {}),
+          // Google pre-filters the account picker when there is one school domain.
+          ...(ALLOWED_EMAIL_DOMAINS.length === 1 ? { hd: ALLOWED_EMAIL_DOMAINS[0] } : {}),
         },
       },
     });

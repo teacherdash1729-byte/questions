@@ -1,13 +1,21 @@
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
-/** Optional: only allow emails from this domain (e.g. "harrowschool.org.uk"). */
-export const ALLOWED_EMAIL_DOMAIN = (process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN ?? "")
-  .trim()
-  .toLowerCase();
+/**
+ * Only Google accounts with these email domains may sign in.
+ * Defaults to Harrow School. Set NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS to a
+ * comma-separated list to change it. Keep it in step with
+ * public.allowed_email_domains() in supabase/schema.sql.
+ */
+export const ALLOWED_EMAIL_DOMAINS = (
+  process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS || "harrowschool.org.uk"
+)
+  .split(",")
+  .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
+  .filter(Boolean);
 
 export function isEmailAllowed(email: string | null | undefined): boolean {
-  if (!ALLOWED_EMAIL_DOMAIN) return true;
   if (!email) return false;
-  return email.toLowerCase().endsWith(`@${ALLOWED_EMAIL_DOMAIN}`);
+  const lower = email.toLowerCase();
+  return ALLOWED_EMAIL_DOMAINS.some((d) => lower.endsWith(`@${d}`));
 }

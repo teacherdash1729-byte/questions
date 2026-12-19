@@ -39,8 +39,9 @@ You can reuse the Google Cloud project you already have for the dashboard.
    - Click **Create**, then copy the **Client ID** and **Client secret**.
 3. **Important for students:** your app is in **Testing** mode, which only lets listed test
    users sign in. Go to **Google Auth Platform > Audience** (older screens: **OAuth consent
-   screen**) and click **Publish app** so any student can sign in. Because the site only asks
-   for name and email, Google does not need to review it.
+   screen**) and click **Publish app**. Because the site only asks for name and email, Google
+   does not need to review it. Publishing does not open the site to everyone: the site itself
+   turns away any account that is not a Harrow one (see "Who can sign in" below).
 4. Back in Supabase: **Authentication > Sign In / Providers > Google**. Turn it on, paste the
    Client ID and Client secret, and **Save**.
 5. Still in Supabase: **Authentication > URL Configuration**.
@@ -58,7 +59,7 @@ You can reuse the Google Cloud project you already have for the dashboard.
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | the Project URL from step 1.4 |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the Publishable key from step 1.4 |
-   | `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAIN` | leave out to allow any Google account, or e.g. `harrowschool.org.uk` to allow school accounts only |
+   | `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS` | optional. Leave out to allow only `harrowschool.org.uk` accounts. If pupils use a different domain, list both, separated by a comma |
 
 3. Click **Deploy**.
 4. In the new project: **Settings > Domains > Add** and type `questions.tailordash.app`.
@@ -66,6 +67,19 @@ You can reuse the Google Cloud project you already have for the dashboard.
 5. Visit **https://questions.tailordash.app** and sign in with Google.
 
 From now on, every pull request you merge goes live by itself in a minute or two.
+
+---
+
+## Who can sign in
+
+Only Harrow Google accounts (`@harrowschool.org.uk`). Anyone else who tries sees "Only Harrow
+accounts can sign in". This is checked in two places, so it holds even if one is misconfigured:
+
+- the website, using `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS` (default `harrowschool.org.uk`);
+- the database, using the `allowed_email_domains()` function in `supabase/schema.sql`.
+
+To change the domains, change both: edit the list in that function and run the file again in
+the SQL Editor, and set the Vercel variable to the same list.
 
 ---
 
