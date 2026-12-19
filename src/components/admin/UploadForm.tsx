@@ -186,9 +186,9 @@ export function UploadForm({ chapters, existing }: { chapters: ChapterOption[]; 
           <Field label="Difficulty">
             <select className={input} value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
               <option value="">–</option>
-              <option value="1">Foundation</option>
-              <option value="2">Standard</option>
-              <option value="3">Challenge</option>
+              <option value="1">Easy</option>
+              <option value="2">Medium</option>
+              <option value="3">Hard</option>
             </select>
           </Field>
         </div>

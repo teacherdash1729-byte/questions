@@ -5,7 +5,7 @@ import { AnswerViewer } from "@/components/AnswerViewer";
 import { ContentBlock } from "@/components/ContentBlock";
 import { createClient } from "@/lib/supabase/server";
 import { loadQuestionImages } from "@/lib/questionImages";
-import { QUESTION_SUMMARY_COLUMNS, questionLabel, type Question } from "@/lib/types";
+import { LEVELS, QUESTION_SUMMARY_COLUMNS, questionLabel, questionLevel, type Question } from "@/lib/types";
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/topic/[topicId]">) {
   const { topicId } = await params;
@@ -31,11 +31,11 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     .eq("question_topics.topic_id", id)
     .order("sort_order")
     .order("created_at");
-  // Easiest first: difficulty (1 Foundation, 2 Standard, 3 Challenge; unset
-  // counts as Standard), then fewest marks, then the manual sort order.
+  // Easiest first: level (set difficulty, else from marks), then fewest marks,
+  // then the manual sort order.
   const all = ((data ?? []) as unknown as Question[]).sort(
     (a, b) =>
-      (a.difficulty ?? 2) - (b.difficulty ?? 2) ||
+      questionLevel(a) - questionLevel(b) ||
       (a.marks ?? 99) - (b.marks ?? 99) ||
       a.sort_order - b.sort_order ||
       questionLabel(a).localeCompare(questionLabel(b)),
@@ -87,7 +87,8 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
         <div className="space-y-6">
           {questions.map((q, i) => {
             const img = images.get(q.id)!;
-            const label = questionLabel(q);
+            const level = LEVELS[questionLevel(q)];
+            const label = `Question ${i + 1} · ${level.label}`;
             return (
               <article
                 key={q.id}
@@ -95,10 +96,13 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
                 className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-semibold">
-                    <span className="mr-2 text-slate-400">{i + 1}.</span>
-                    <Link href={`/question/${q.id}`} className="hover:text-indigo-700 hover:underline">
-                      {label}
+                  <h2 className="flex items-center gap-2 font-semibold">
+                    <span className="text-slate-400">{i + 1}.</span>
+                    <Link
+                      href={`/question/${q.id}`}
+                      className={`rounded-full px-3 py-0.5 text-sm hover:underline ${level.className}`}
+                    >
+                      {level.label}
                     </Link>
                   </h2>
                   {q.marks ? (
@@ -107,7 +111,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
                     </span>
                   ) : null}
                 </div>
-                <ContentBlock text={q.question_text} images={img.question} alt={`Question ${label}`} lazy={i > 1} />
+                <ContentBlock text={q.question_text} images={img.question} alt={label} lazy={i > 1} />
                 <AnswerViewer
                   title={label}
                   question={<ContentBlock text={q.question_text} images={img.question} alt="Question" lazy />}
