@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerViewer } from "@/components/AnswerViewer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ContentBlock, type ContentImage } from "@/components/ContentBlock";
-import type { AssetKind, QuestionAsset } from "@/lib/admin";
-import { signImagePaths } from "@/lib/images";
+import { ContentBlock } from "@/components/ContentBlock";
+import type { AssetKind } from "@/lib/admin";
+import { loadQuestionImages } from "@/lib/questionImages";
 import { createClient } from "@/lib/supabase/server";
 import { questionLabel, questionSource, type Question } from "@/lib/types";
 
@@ -41,30 +41,12 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   const prevId = index > 0 ? ids[index - 1] : null;
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : null;
 
-  const { data: assetRows } = await supabase
-    .from("question_assets")
-    .select("kind, page, storage_path, width, height")
-    .eq("question_id", q.id)
-    .order("page");
-  const assets = (assetRows ?? []) as Pick<QuestionAsset, "kind" | "page" | "storage_path" | "width" | "height">[];
-
-  const signed = await signImagePaths(supabase, [
-    q.question_image,
-    q.mark_scheme_image,
-    q.solution_image,
-    ...assets.map((a) => a.storage_path),
-  ]);
-  /** Page images for one part: uploaded pages, plus the older single-image column. */
-  const imagesFor = (kind: AssetKind, legacy: string | null): ContentImage[] => [
-    ...assets
-      .filter((a) => a.kind === kind && signed[a.storage_path])
-      .map((a) => ({ url: signed[a.storage_path], width: a.width, height: a.height })),
-    ...(legacy && signed[legacy] ? [{ url: signed[legacy] }] : []),
-  ];
+  const images = (await loadQuestionImages(supabase, [q])).get(q.id)!;
+  const imagesFor = (kind: AssetKind) => images[kind];
 
   const source = questionSource(q);
   const questionBlock = (
-    <ContentBlock text={q.question_text} images={imagesFor("question", q.question_image)} alt="Question" />
+    <ContentBlock text={q.question_text} images={imagesFor("question")} alt="Question" />
   );
 
   return (
@@ -102,7 +84,7 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
         markScheme={
           <ContentBlock
             text={q.mark_scheme_text}
-            images={imagesFor("mark_scheme", q.mark_scheme_image)}
+            images={imagesFor("mark_scheme")}
             alt="Mark scheme"
             lazy
           />
@@ -110,7 +92,7 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
         solution={
           <ContentBlock
             text={q.solution_text}
-            images={imagesFor("solution", q.solution_image)}
+            images={imagesFor("solution")}
             alt="Worked solution"
             lazy
           />
