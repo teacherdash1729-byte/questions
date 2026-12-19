@@ -1,7 +1,7 @@
 # Setting up the question bank
 
-About 30 minutes, done once. You need your Supabase, Google Cloud and Vercel logins.
-The order matters a little: Supabase first, because Google and Vercel both need its details.
+About 30 minutes, done once. You need your Supabase and Vercel logins and your Harrow Microsoft account.
+The order matters a little: Supabase first, because Microsoft and Vercel both need its details.
 
 ---
 
@@ -26,28 +26,93 @@ a database with your teacher dashboard.
 
    You will paste both into Vercel in step 3.
 
-## 2. Google Cloud ("Sign in with Google")
+## 2. Microsoft ("Sign in with Microsoft")
 
-You can reuse the Google Cloud project you already have for the dashboard.
+Harrow accounts are Microsoft 365, so pupils sign in with Microsoft. You register the site
+with Microsoft once, then give Supabase the details.
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com) and choose your project.
-2. Open **APIs & Services > Credentials > Create credentials > OAuth client ID**.
-   - Application type: **Web application**. Name: `Question bank`.
-   - **Authorised JavaScript origins**: `https://questions.tailordash.app`
-   - **Authorised redirect URIs**: `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`
-     (Supabase shows this exact link on its Google provider page, step 4 below, with a copy button.)
-   - Click **Create**, then copy the **Client ID** and **Client secret**.
-3. **Important for students:** your app is in **Testing** mode, which only lets listed test
-   users sign in. Go to **Google Auth Platform > Audience** (older screens: **OAuth consent
-   screen**) and click **Publish app**. Because the site only asks for name and email, Google
-   does not need to review it. Publishing does not open the site to everyone: the site itself
-   turns away any account that is not a Harrow one (see "Who can sign in" below).
-4. Back in Supabase: **Authentication > Sign In / Providers > Google**. Turn it on, paste the
-   Client ID and Client secret, and **Save**.
-5. Still in Supabase: **Authentication > URL Configuration**.
+**Which Microsoft account to use.** Sign in to the Azure portal with your **Harrow**
+account, so the site is registered inside Harrow's own Microsoft directory. Then only
+Harrow accounts can ever use it ("single tenant"), which is the safest choice.
+If Microsoft says you don't have permission to register apps, see
+[If Harrow's settings block you](#if-harrows-settings-block-you) below.
+
+### 2a. Register the site with Microsoft
+
+1. Go to [portal.azure.com](https://portal.azure.com) and sign in with your Harrow account.
+   (You don't need an Azure subscription or to pay anything for this.)
+2. In the search bar at the top, type **App registrations** and open it.
+3. Click **+ New registration** and fill in:
+   - **Name**: `Harrow A-level Maths Questions` (pupils may see this name)
+   - **Supported account types**: **Accounts in this organizational directory only
+     (Harrow School only - Single tenant)**
+   - **Redirect URI**: choose **Web**, then paste
+     `https://zxulomrogpmtywyuliia.supabase.co/auth/v1/callback`
+     (Supabase shows this same link, with a copy button, on its Azure page in step 2c.)
+   - Click **Register**.
+4. You land on the app's **Overview** page. Copy two values into a note:
+   - **Application (client) ID**
+   - **Directory (tenant) ID**
+5. In the left menu, click **Certificates & secrets > Client secrets > + New client secret**.
+   - Description: `Supabase`. Expires: **24 months** (put a reminder in your calendar to make
+     a new one before then, or sign-in will stop working).
+   - Click **Add**, then straight away copy the **Value** column (not the "Secret ID").
+     Microsoft only shows it once.
+
+### 2b. Make sure Microsoft sends a checked email address
+
+1. Still in the app, click **Manifest** in the left menu.
+2. Find the line `"optionalClaims": null,` (or an existing `"optionalClaims"` block) and
+   replace it with:
+
+   ```json
+   "optionalClaims": {
+     "idToken": [
+       { "name": "email", "source": null, "essential": false, "additionalProperties": [] },
+       { "name": "xms_edov", "source": null, "essential": false, "additionalProperties": [] }
+     ],
+     "accessToken": [
+       { "name": "xms_edov", "source": null, "essential": false, "additionalProperties": [] }
+     ],
+     "saml2Token": []
+   },
+   ```
+3. Click **Save**. (If it shows an error, undo the change and carry on: this step is extra
+   safety, not essential.)
+
+### 2c. Turn on Microsoft in Supabase
+
+1. In Supabase: **Authentication > Sign In / Providers > Azure**. Turn it on.
+2. Paste:
+   - **Application (client) ID** into **Client ID**
+   - the secret **Value** into **Secret Value**
+   - **Azure Tenant URL**: `https://login.microsoftonline.com/` followed by your
+     **Directory (tenant) ID**, e.g. `https://login.microsoftonline.com/1234abcd-...`
+3. Click **Save**.
+4. On the same page, open **Google** and turn it **off** (the site no longer uses it).
+5. Check **Authentication > URL Configuration**:
    - **Site URL**: `https://questions.tailordash.app`
-   - **Redirect URLs**: add `https://questions.tailordash.app/**` and, if you want to run it on
-     your own computer, `http://localhost:3000/**`.
+   - **Redirect URLs**: `https://questions.tailordash.app/**` (and `http://localhost:3000/**`
+     if you run it on your own computer).
+
+### If Harrow's settings block you
+
+Many schools stop staff from registering apps or from agreeing to new apps. You will see
+one of these:
+
+- **"You do not have access"** when you click New registration: ask Harrow IT to register
+  it for you using steps 2a and 2b, and to send you the three values (client ID, tenant ID,
+  secret value).
+- **"Need admin approval"** the first time you or a pupil signs in: ask Harrow IT to open
+  **Enterprise applications > Harrow A-level Maths Questions > Permissions** and click
+  **Grant admin consent for Harrow School**. The site only asks for each person's name and
+  email address (`openid`, `profile`, `email`), which is the smallest request an app can make.
+
+**Fallback, if IT can't help soon:** register the app with a personal Microsoft account
+instead, choosing **Accounts in any organizational directory (Any Microsoft Entra ID
+tenant - Multitenant)**, and leave **Azure Tenant URL** blank in Supabase. The site and the
+database still reject anything that isn't an @harrowschool.org.uk email. Harrow's
+"admin approval" rule may still apply, though.
 
 ## 3. Vercel (the website)
 
@@ -64,7 +129,7 @@ You can reuse the Google Cloud project you already have for the dashboard.
 3. Click **Deploy**.
 4. In the new project: **Settings > Domains > Add** and type `questions.tailordash.app`.
    Because you bought tailordash.app through Vercel, it sets up the DNS by itself.
-5. Visit **https://questions.tailordash.app** and sign in with Google.
+5. Visit **https://questions.tailordash.app** and click **Sign in with Microsoft**.
 
 From now on, every pull request you merge goes live by itself in a minute or two.
 
@@ -72,7 +137,7 @@ From now on, every pull request you merge goes live by itself in a minute or two
 
 ## Who can sign in
 
-Only Harrow Google accounts (`@harrowschool.org.uk`). Anyone else who tries sees "Only Harrow
+Only Harrow Microsoft accounts (`@harrowschool.org.uk`). Anyone else who tries sees "Only Harrow
 accounts can sign in". This is checked in two places, so it holds even if one is misconfigured:
 
 - the website, using `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS` (default `harrowschool.org.uk`);
