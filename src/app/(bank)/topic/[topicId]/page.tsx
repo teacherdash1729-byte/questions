@@ -71,8 +71,10 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
         ]}
       />
       {book && info && (
-        <p className="text-xs font-semibold tracking-widest text-gold-700 uppercase">
-          Pearson Edexcel · {book.title} · Chapter {info.chapter}
+        <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold tracking-widest text-gold-700 uppercase">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+          <img src="/pearson-logo.png" alt="Pearson" width={400} height={120} className="h-4 w-auto" />
+          Edexcel · {book.title} · Chapter {info.chapter}
         </p>
       )}
       <h1 className="text-3xl font-semibold text-harrow-800 sm:text-4xl">{topic.name}</h1>
