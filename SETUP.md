@@ -68,6 +68,7 @@ access**, add the app by its Client ID and set it to **Trusted** (or Limited).
    | `NEXT_PUBLIC_SUPABASE_URL` | the Project URL from step 1.4 |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the Publishable key from step 1.4 |
    | `NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS` | optional. Leave it out (or set it to `harrowhongkong.hk`) to allow only Harrow Hong Kong accounts. To allow more than one domain, list them separated by commas |
+   | `ALLOWED_EMAILS` | optional. Individual extra accounts, such as your personal Gmail, separated by commas. See "Letting in individual accounts" below |
 
 3. Click **Deploy**.
 4. In the new project: **Settings > Domains > Add** and type `questions.tailordash.app`.
@@ -88,6 +89,20 @@ accounts can sign in". This is checked in two places, so it holds even if one is
 
 To change the domains, change both: edit the list in that function and run the file again in
 the SQL Editor, and set the Vercel variable to the same list.
+
+### Letting in individual accounts
+
+To let one extra account in, such as your personal Gmail, add it in both places:
+
+1. **Supabase > SQL Editor**, run (with the real address, in lower case):
+   ```sql
+   insert into public.allowed_emails (email, note) values ('name@gmail.com', 'Teacher');
+   ```
+2. **Vercel > Settings > Environment Variables**: add `ALLOWED_EMAILS` with the same
+   address (several are separated by commas), then **Deployments > ... > Redeploy**.
+
+To remove someone, delete their row in **Table Editor > allowed_emails** and take them out
+of `ALLOWED_EMAILS`. The addresses are kept out of the code on purpose, because the code is public.
 
 ---
 

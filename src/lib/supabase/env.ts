@@ -14,8 +14,25 @@ export const ALLOWED_EMAIL_DOMAINS = (
   .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
   .filter(Boolean);
 
+/**
+ * Extra individual accounts allowed in (e.g. a teacher's personal Gmail).
+ * Server-only on purpose (no NEXT_PUBLIC_), so the addresses never appear in
+ * the public code or in the browser. Set ALLOWED_EMAILS in Vercel as a
+ * comma-separated list, and add the same addresses to public.allowed_emails
+ * in Supabase.
+ */
+function allowedEmails(): string[] {
+  return (process.env.ALLOWED_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Server-side check: call from the proxy or route handlers, not the browser. */
 export function isEmailAllowed(email: string | null | undefined): boolean {
   if (!email) return false;
   const lower = email.toLowerCase();
-  return ALLOWED_EMAIL_DOMAINS.some((d) => lower.endsWith(`@${d}`));
+  return (
+    ALLOWED_EMAIL_DOMAINS.some((d) => lower.endsWith(`@${d}`)) || allowedEmails().includes(lower)
+  );
 }
