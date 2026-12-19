@@ -63,3 +63,30 @@ export function chapterCodesFrom(value: string): string[] {
     ),
   ];
 }
+
+/**
+ * Tidies a public code as someone might type it: "jda55t", "JDA 55T",
+ * "jda-55t" → "JDA-55T". Returns null if it is not a public code.
+ */
+export function normalisePublicCode(raw: string): string | null {
+  const s = raw.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "");
+  return s.length === 6 ? `${s.slice(0, 3)}-${s.slice(3)}` : null;
+}
+
+/** Splits a typed list of public codes (commas, spaces or new lines). */
+export function publicCodesFrom(text: string): { codes: string[]; invalid: string[] } {
+  const codes: string[] = [];
+  const invalid: string[] = [];
+  // Allow "JDA 55T" as one code: join a 3-character pair split by a space.
+  const parts = text
+    .toUpperCase()
+    .replace(/\b([A-Z0-9]{3})\s+([A-Z0-9]{3})\b/g, "$1-$2")
+    .split(/[\s,;]+/)
+    .filter(Boolean);
+  for (const part of parts) {
+    const code = normalisePublicCode(part);
+    if (!code) invalid.push(part);
+    else if (!codes.includes(code)) codes.push(code);
+  }
+  return { codes, invalid };
+}
