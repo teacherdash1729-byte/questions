@@ -83,10 +83,10 @@ create or replace view public.paper_question_counts with (security_invoker = tru
 -- ---------- Security: only signed-in Harrow users can read ------------
 
 -- The email domains allowed in. Keep in step with NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS
--- in Vercel. To add a domain: array['harrowschool.org.uk', 'another.domain']
+-- in Vercel. To add a domain: array['harrowhongkong.hk', 'another.domain']
 create or replace function public.allowed_email_domains() returns text[]
 language sql immutable set search_path = '' as $$
-  select array['harrowschool.org.uk']
+  select array['harrowhongkong.hk']
 $$;
 
 -- True when the signed-in user's email is on an allowed domain.
