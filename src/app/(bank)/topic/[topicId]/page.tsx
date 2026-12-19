@@ -71,7 +71,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
         ]}
       />
       {book && info && (
-        <p className="text-xs font-semibold tracking-widest text-harrow-500 uppercase">
+        <p className="text-xs font-semibold tracking-widest text-gold-700 uppercase">
           Pearson Edexcel · {book.title} · Chapter {info.chapter}
         </p>
       )}

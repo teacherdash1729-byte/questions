@@ -5,18 +5,22 @@
   --font-serif: var(--font-garamond), Georgia, "Times New Roman", serif;
 }
 
-/* Harrow navy, used for the header, buttons and highlights. */
 @theme {
-  --color-harrow-50: #eef2f8;
-  --color-harrow-100: #dbe3ef;
-  --color-harrow-200: #b6c5dd;
-  --color-harrow-300: #8aa1c4;
-  --color-harrow-400: #5c77a3;
-  --color-harrow-500: #375283;
-  --color-harrow-600: #1d3767;
-  --color-harrow-700: #132a53;
-  --color-harrow-800: #0d1f40;
-  --color-harrow-900: #08152d;
+  /* Harrow International School Hong Kong: navy #011844 and gold #ad9961 (from the school logo). */
+  --color-harrow-50: #eef1f7;
+  --color-harrow-100: #d8deeb;
+  --color-harrow-200: #b0bdd6;
+  --color-harrow-300: #8396b9;
+  --color-harrow-400: #566e99;
+  --color-harrow-500: #33497a;
+  --color-harrow-600: #172e5e;
+  --color-harrow-700: #011844;
+  --color-harrow-800: #011236;
+  --color-harrow-900: #000c26;
+  --color-gold-100: #f3eee0;
+  --color-gold-300: #d2c49a;
+  --color-gold-500: #ad9961;
+  --color-gold-700: #7d6c3c;
 }
 
 body {

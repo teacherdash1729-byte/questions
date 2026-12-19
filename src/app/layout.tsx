@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { EB_Garamond, Geist } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import { SITE_TITLE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,8 +17,8 @@ const garamond = EB_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "A-level Maths Question Bank",
-    template: "%s · A-level Maths Question Bank",
+    default: SITE_TITLE,
+    template: "%s · Harrow Hong Kong A-Level Maths Question Bank",
   },
   description: "Edexcel A-level Mathematics exam questions with mark schemes and worked solutions.",
   robots: { index: false, follow: false },
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#132a53",
+  themeColor: "#011844",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

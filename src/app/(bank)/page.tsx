@@ -70,8 +70,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         if (chapters.length === 0) return null;
         return (
           <section key={book.key} id={book.key.toLowerCase()}>
-            <div className="mb-3 border-b-2 border-harrow-100 pb-1">
-              <p className="text-xs font-semibold tracking-widest text-harrow-500 uppercase">Pearson Edexcel</p>
+            <div className="mb-3 border-b-2 border-gold-300 pb-1">
+              <p className="text-xs font-semibold tracking-widest text-gold-700 uppercase">Pearson Edexcel</p>
               <h2 className="text-2xl font-semibold text-harrow-800">{book.title}</h2>
             </div>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
