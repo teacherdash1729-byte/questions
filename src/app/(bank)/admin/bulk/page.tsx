@@ -34,6 +34,14 @@ export default async function BulkPage() {
     <div>
       <Breadcrumbs items={[{ href: "/admin", label: "Admin" }, { label: "Bulk upload" }]} />
       <h1 className="mb-2 text-2xl font-bold sm:text-3xl">Bulk upload</h1>
+      {(topics ?? []).length === 0 && (
+        <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+          No chapters could be read, so every chapter code will show as unknown. Either the chapters SQL
+          (supabase/2026-12-19-chapters.sql) hasn’t been run, or your email isn’t in the database’s allowed
+          list: run <code>insert into public.allowed_emails (email) values (&apos;your email&apos;);</code> in
+          the Supabase SQL Editor.
+        </p>
+      )}
       {error && (
         <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
           {error.message}. Has supabase/2026-12-19-question-assets.sql been run?
