@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Question text: Markdown + KaTeX */
+.math-text {
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+.math-text p + p,
+.math-text p + ul,
+.math-text p + ol,
+.math-text ul + p,
+.math-text ol + p {
+  margin-top: 0.75rem;
+}
+.math-text ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.math-text ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.math-text strong {
+  font-weight: 600;
+}
+.math-text table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+}
+.math-text th,
+.math-text td {
+  border: 1px solid #cbd5e1;
+  padding: 0.25rem 0.6rem;
+}
+/* Long display equations scroll sideways on phones instead of overflowing. */
+.math-text .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.math-text .katex {
+  font-size: 1.08em;
+}
+
+/* Reveal panels */
+details.reveal > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.reveal > summary::-webkit-details-marker {
+  display: none;
+}
+details.reveal > summary .chevron {
+  transition: transform 0.15s ease;
+}
+details.reveal[open] > summary .chevron {
+  transform: rotate(90deg);
+}

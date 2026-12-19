@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { QuestionList } from "@/components/QuestionList";
+import { createClient } from "@/lib/supabase/server";
+import { QUESTION_SUMMARY_COLUMNS, type QuestionSummary } from "@/lib/types";
+
+export default async function TopicPage({ params, searchParams }: PageProps<"/topic/[topicId]">) {
+  const { topicId } = await params;
+  const id = Number(topicId);
+  if (!Number.isInteger(id)) notFound();
+  const sp = await searchParams;
+  const paperFilter = typeof sp.paper === "string" ? sp.paper : null;
+
+  const supabase = await createClient();
+  const { data: topic } = await supabase
+    .from("topics")
+    .select("id, name, sections(id, name)")
+    .eq("id", id)
+    .maybeSingle<{ id: number; name: string; sections: { id: number; name: string } | null }>();
+  if (!topic) notFound();
+
+  const { data } = await supabase
+    .from("questions")
+    .select(QUESTION_SUMMARY_COLUMNS)
+    .eq("topic_id", id)
+    .order("sort_order")
+    .order("created_at");
+  const all = (data ?? []) as QuestionSummary[];
+  const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
+  const questions = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
+
+  return (
+    <div>
+      <Breadcrumbs
+        items={[
+          { href: "/", label: "Topics" },
+          ...(topic.sections
+            ? [{ href: `/section/${topic.sections.id}`, label: topic.sections.name }]
+            : []),
+          { label: topic.name },
+        ]}
+      />
+      <h1 className="text-2xl font-bold sm:text-3xl">{topic.name}</h1>
+      <p className="mt-1 mb-5 text-slate-600">
+        {all.length} {all.length === 1 ? "question" : "questions"}
+      </p>
+
+      {papers.length > 1 && (
+        <div className="mb-4 flex flex-wrap gap-2 text-sm">
+          <FilterChip href={`/topic/${id}`} active={!paperFilter} label="All" />
+          {papers.map((p) => (
+            <FilterChip
+              key={p}
+              href={`/topic/${id}?paper=${encodeURIComponent(p)}`}
+              active={paperFilter === p}
+              label={p}
+            />
+          ))}
+        </div>
+      )}
+
+      <QuestionList questions={questions} />
+    </div>
+  );
+}
+
+function FilterChip({ href, active, label }: { href: string; active: boolean; label: string }) {
+  return (
+    <Link
+      href={href}
+      className={`rounded-full border px-3 py-1 ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}`}
+    >
+      {label}
+    </Link>
+  );
+}
