@@ -18,7 +18,7 @@ const garamond = EB_Garamond({
 export const metadata: Metadata = {
   title: {
     default: SITE_TITLE,
-    template: "%s · Harrow Hong Kong A-Level Maths Exam Question Bank",
+    template: "%s · Harrow Hong Kong A-Level Maths Exam Style Question Bank",
   },
   description: "Edexcel A-level Mathematics exam questions with mark schemes and worked solutions.",
   robots: { index: false, follow: false },
