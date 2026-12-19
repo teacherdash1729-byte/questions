@@ -31,7 +31,15 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     .eq("question_topics.topic_id", id)
     .order("sort_order")
     .order("created_at");
-  const all = (data ?? []) as unknown as Question[];
+  // Easiest first: difficulty (1 Foundation, 2 Standard, 3 Challenge; unset
+  // counts as Standard), then fewest marks, then the manual sort order.
+  const all = ((data ?? []) as unknown as Question[]).sort(
+    (a, b) =>
+      (a.difficulty ?? 2) - (b.difficulty ?? 2) ||
+      (a.marks ?? 99) - (b.marks ?? 99) ||
+      a.sort_order - b.sort_order ||
+      questionLabel(a).localeCompare(questionLabel(b)),
+  );
   const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
   const questions = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
   const images = await loadQuestionImages(supabase, questions);
