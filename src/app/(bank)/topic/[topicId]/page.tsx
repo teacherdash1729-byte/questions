@@ -22,11 +22,12 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
 
   const { data } = await supabase
     .from("questions")
-    .select(QUESTION_SUMMARY_COLUMNS)
-    .eq("topic_id", id)
+    // A question can sit in several chapters (question_topics).
+    .select(`${QUESTION_SUMMARY_COLUMNS}, question_topics!inner(topic_id)`)
+    .eq("question_topics.topic_id", id)
     .order("sort_order")
     .order("created_at");
-  const all = (data ?? []) as QuestionSummary[];
+  const all = (data ?? []) as unknown as QuestionSummary[];
   const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
   const questions = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
 

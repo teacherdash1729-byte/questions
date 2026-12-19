@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-export function Header({ email, name }: { email: string | null; name: string | null }) {
+export function Header({
+  email,
+  name,
+  admin = false,
+}: {
+  email: string | null;
+  name: string | null;
+  admin?: boolean;
+}) {
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
@@ -17,6 +25,11 @@ export function Header({ email, name }: { email: string | null; name: string | n
           <Link href="/papers" className="rounded-md px-2 py-1 text-slate-700 hover:bg-slate-100">
             Papers
           </Link>
+          {admin && (
+            <Link href="/admin" className="rounded-md px-2 py-1 font-medium text-indigo-700 hover:bg-indigo-50">
+              Admin
+            </Link>
+          )}
           <span
             className="hidden max-w-48 truncate text-slate-500 md:inline"
             title={email ?? undefined}

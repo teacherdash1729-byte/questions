@@ -24,6 +24,7 @@ export function chapterInfo(code: string | null) {
 export type QuestionSummary = {
   id: string;
   topic_id: number;
+  public_code: string | null;
   title: string | null;
   series: string | null;
   paper: string | null;
@@ -43,7 +44,7 @@ export type Question = QuestionSummary & {
 };
 
 export const QUESTION_SUMMARY_COLUMNS =
-  "id, topic_id, title, series, paper, question_number, marks, difficulty, sort_order";
+  "id, topic_id, public_code, title, series, paper, question_number, marks, difficulty, sort_order";
 
 /** e.g. "June 2022 · Paper 1 · Q5" */
 export function questionSource(q: Pick<QuestionSummary, "series" | "paper" | "question_number">) {
@@ -53,5 +54,5 @@ export function questionSource(q: Pick<QuestionSummary, "series" | "paper" | "qu
 }
 
 export function questionLabel(q: QuestionSummary) {
-  return q.title || questionSource(q) || "Question";
+  return q.title || q.public_code || questionSource(q) || "Question";
 }

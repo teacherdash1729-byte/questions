@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ContentBlock } from "@/components/ContentBlock";
+import { ContentBlock, type ContentImage } from "@/components/ContentBlock";
+import type { AssetKind, QuestionAsset } from "@/lib/admin";
 import { signImagePaths } from "@/lib/images";
 import { createClient } from "@/lib/supabase/server";
 import { questionLabel, questionSource, type Question } from "@/lib/types";
@@ -38,12 +39,26 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   const prevId = index > 0 ? ids[index - 1] : null;
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : null;
 
-  const images = await signImagePaths(supabase, [
+  const { data: assetRows } = await supabase
+    .from("question_assets")
+    .select("kind, page, storage_path, width, height")
+    .eq("question_id", q.id)
+    .order("page");
+  const assets = (assetRows ?? []) as Pick<QuestionAsset, "kind" | "page" | "storage_path" | "width" | "height">[];
+
+  const signed = await signImagePaths(supabase, [
     q.question_image,
     q.mark_scheme_image,
     q.solution_image,
+    ...assets.map((a) => a.storage_path),
   ]);
-  const img = (p: string | null) => (p ? images[p] : undefined);
+  /** Page images for one part: uploaded pages, plus the older single-image column. */
+  const imagesFor = (kind: AssetKind, legacy: string | null): ContentImage[] => [
+    ...assets
+      .filter((a) => a.kind === kind && signed[a.storage_path])
+      .map((a) => ({ url: signed[a.storage_path], width: a.width, height: a.height })),
+    ...(legacy && signed[legacy] ? [{ url: signed[legacy] }] : []),
+  ];
 
   const source = questionSource(q);
 
@@ -73,22 +88,24 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
           ) : null}
         </div>
 
-        <ContentBlock text={q.question_text} imageUrl={img(q.question_image)} alt="Question" />
+        <ContentBlock text={q.question_text} images={imagesFor("question", q.question_image)} alt="Question" />
       </article>
 
       <div className="mt-5 space-y-4">
         <Reveal title="Mark scheme" tone="amber">
           <ContentBlock
             text={q.mark_scheme_text}
-            imageUrl={img(q.mark_scheme_image)}
+            images={imagesFor("mark_scheme", q.mark_scheme_image)}
             alt="Mark scheme"
+            lazy
           />
         </Reveal>
         <Reveal title="Worked solution" tone="emerald">
           <ContentBlock
             text={q.solution_text}
-            imageUrl={img(q.solution_image)}
+            images={imagesFor("solution", q.solution_image)}
             alt="Worked solution"
+            lazy
           />
         </Reveal>
       </div>
