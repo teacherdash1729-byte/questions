@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeSearch } from "@/components/CodeSearch";
 import { createClient } from "@/lib/supabase/server";
 import { chapterInfo, PEARSON_BOOKS, pearsonBook, type Section, type Topic } from "@/lib/types";
 
@@ -47,6 +48,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <p className="mt-1 text-slate-600">
           Pick a chapter, try a question, then check the mark scheme and worked solution.
         </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CodeSearch />
+          <Link
+            href="/create-paper"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-gold-500 bg-white px-4 py-2 text-sm font-semibold text-harrow-800 shadow-sm hover:bg-gold-100"
+          >
+            📝 Create a question paper
+          </Link>
+        </div>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           {YEARS.map((y) => {
             const active = (y.key === "all" && !year) || y.key === String(year);
