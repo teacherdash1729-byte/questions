@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { questionLabel, questionSource, type QuestionSummary } from "@/lib/types";
 
-const DIFFICULTY = ["", "Foundation", "Standard", "Challenge"];
+const DIFFICULTY = ["", "Easy", "Medium", "Hard"];
 
 export function QuestionList({
   questions,

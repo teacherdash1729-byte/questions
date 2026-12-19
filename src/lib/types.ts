@@ -56,3 +56,19 @@ export function questionSource(q: Pick<QuestionSummary, "series" | "paper" | "qu
 export function questionLabel(q: QuestionSummary) {
   return q.title || q.public_code || questionSource(q) || "Question";
 }
+
+export const LEVELS = {
+  1: { label: "Easy", className: "bg-emerald-100 text-emerald-800" },
+  2: { label: "Medium", className: "bg-amber-100 text-amber-800" },
+  3: { label: "Hard", className: "bg-rose-100 text-rose-800" },
+} as const;
+
+/**
+ * 1 Easy, 2 Medium, 3 Hard. Uses the difficulty set on the question; if none,
+ * goes by marks: up to 4 Easy, 5 to 8 Medium, 9 or more Hard.
+ */
+export function questionLevel(q: Pick<QuestionSummary, "difficulty" | "marks">): 1 | 2 | 3 {
+  if (q.difficulty === 1 || q.difficulty === 2 || q.difficulty === 3) return q.difficulty;
+  if (q.marks == null) return 2;
+  return q.marks <= 4 ? 1 : q.marks <= 8 ? 2 : 3;
+}
