@@ -107,7 +107,7 @@ async function buildPdf(title: string, questions: PaperQuestion[], parts: readon
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
-  pdf.setCreator("Harrow Hong Kong A-Level Maths Question Bank");
+  pdf.setCreator("Harrow Hong Kong A-Level Maths Exam Question Bank");
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const navy = rgb(1 / 255, 24 / 255, 68 / 255);
