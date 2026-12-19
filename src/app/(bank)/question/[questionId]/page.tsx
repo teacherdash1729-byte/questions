@@ -14,13 +14,14 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   if (!UUID.test(questionId)) notFound();
 
   const supabase = await createClient();
-  const { data } = await supabase
+  // "topics!topic_id": questions reach topics both directly (main chapter) and
+  // through question_topics, so name the direct link or the embed is ambiguous.
+  const { data, error } = await supabase
     .from("questions")
-    .select(
-      "*, topics(id, code, name, sections(id, name))",
-    )
+    .select("*, topics!topic_id(id, code, name, sections(id, name))")
     .eq("id", questionId)
     .maybeSingle();
+  if (error) throw new Error(`Could not load the question: ${error.message}`);
   if (!data) notFound();
 
   const q = data as Question & {
