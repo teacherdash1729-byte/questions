@@ -48,3 +48,8 @@ $$P(X \geqslant 15) = 1 - P(X \leqslant 14) = 1 - 0.9793 = 0.0207$$
 Since $0.0207 < 0.05$, the result is significant. Reject $H_0$: there is evidence at the 5% level that the coin is biased towards heads.$sol$, 1)
 ) as v(topic_code, title, series, paper, qn, marks, difficulty, q, ms, sol, sort_order)
 join public.topics t on t.code = v.topic_code;
+
+-- Link the sample questions to their chapters.
+insert into public.question_topics (question_id, topic_id)
+select id, topic_id from public.questions
+on conflict do nothing;

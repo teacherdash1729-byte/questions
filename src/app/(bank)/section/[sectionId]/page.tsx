@@ -26,14 +26,16 @@ export default async function SectionPage({ params }: PageProps<"/section/[secti
 
   const { data: questionRows } = await supabase
     .from("questions")
-    .select(QUESTION_SUMMARY_COLUMNS)
+    .select(`${QUESTION_SUMMARY_COLUMNS}, question_topics!inner(topic_id)`)
     .in(
-      "topic_id",
+      "question_topics.topic_id",
       topics.map((t) => t.id),
     )
     .order("sort_order")
     .order("created_at");
-  const questions = (questionRows ?? []) as QuestionSummary[];
+  const questions = (questionRows ?? []) as unknown as (QuestionSummary & {
+    question_topics: { topic_id: number }[];
+  })[];
 
   return (
     <div>
@@ -48,7 +50,7 @@ export default async function SectionPage({ params }: PageProps<"/section/[secti
               )}
               {topic.name}
             </h2>
-            <QuestionList questions={questions.filter((q) => q.topic_id === topic.id)} />
+            <QuestionList questions={questions.filter((q) => q.question_topics.some((t) => t.topic_id === topic.id))} />
           </section>
         ))}
       </div>

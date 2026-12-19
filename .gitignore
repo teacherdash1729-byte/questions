@@ -42,3 +42,6 @@ next-env.d.ts
 
 # example env file is safe to commit
 !.env.example
+
+# copied from node_modules by scripts/copy-pdf-worker.mjs
+/public/pdf.worker.min.mjs
