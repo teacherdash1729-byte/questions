@@ -49,18 +49,3 @@ body {
 .math-text .katex {
   font-size: 1.08em;
 }
-
-/* Reveal panels */
-details.reveal > summary {
-  list-style: none;
-  cursor: pointer;
-}
-details.reveal > summary::-webkit-details-marker {
-  display: none;
-}
-details.reveal > summary .chevron {
-  transition: transform 0.15s ease;
-}
-details.reveal[open] > summary .chevron {
-  transform: rotate(90deg);
-}
