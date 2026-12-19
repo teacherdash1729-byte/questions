@@ -18,7 +18,7 @@ export function Header({
           <img src="/harrow-crest-gold.png" alt="Harrow International School Hong Kong" width={40} height={56} className="h-11 w-auto shrink-0" />
           <span className="block min-w-0 font-serif leading-tight font-semibold tracking-wide text-white">
             {/* Full title on wide screens, shorter on tablets, crest only on phones. */}
-                        <span className="hidden truncate text-lg sm:block lg:hidden">Edexcel A-Level Maths Exam Question Bank</span>
+                        <span className="hidden truncate text-lg sm:block lg:hidden">Edexcel A-Level Maths Exam Style Question Bank</span>
             <span className="hidden max-w-sm text-base lg:block">{SITE_TITLE}</span>
           </span>
         </Link>
