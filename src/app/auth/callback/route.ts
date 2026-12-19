@@ -9,14 +9,19 @@ export async function GET(request: NextRequest) {
   const next = safeNext(searchParams.get("next"));
 
   if (!code) {
-    return NextResponse.redirect(`${origin}/login?error=missing_code`);
+    // Supabase or Google sent an error instead of a code; pass the reason on.
+    const reason =
+      searchParams.get("error_description") ?? searchParams.get("error") ?? "No sign-in code returned";
+    console.error("Auth callback without code:", reason);
+    return loginError(origin, "missing_code", reason);
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=sign_in_failed`);
+    console.error("Auth code exchange failed:", error.code, error.message);
+    return loginError(origin, "sign_in_failed", error.message);
   }
 
   if (!isEmailAllowed(data.user?.email)) {
@@ -25,6 +30,13 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.redirect(`${origin}${next}`);
+}
+
+function loginError(origin: string, kind: string, detail: string) {
+  const url = new URL("/login", origin);
+  url.searchParams.set("error", kind);
+  url.searchParams.set("detail", detail.slice(0, 200));
+  return NextResponse.redirect(url);
 }
 
 /** Only allow redirects to paths on this site. */

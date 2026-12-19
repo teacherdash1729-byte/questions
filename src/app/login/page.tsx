@@ -14,6 +14,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : undefined;
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  // The technical reason, shown small so a problem can be reported and fixed.
+  const detail = typeof params.detail === "string" ? params.detail : undefined;
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
@@ -26,7 +28,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           Exam questions with mark schemes and worked solutions. Sign in with your Harrow Hong Kong Google account to start practising.
         </p>
         {error && (
-          <p className="mt-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          <div className="mt-5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p>{error}</p>
+            {detail && <p className="mt-1 text-xs break-words opacity-80">Reason: {detail}</p>}
+          </div>
         )}
         <div className="mt-6">
           <GoogleSignInButton next={next} />
