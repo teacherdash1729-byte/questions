@@ -67,6 +67,10 @@ export default async function BulkPage() {
             Questions already on the site are skipped, so you can drop the whole folder every time you add
             new ones. Missing parts (say a mark scheme added later) are uploaded on their own.
           </li>
+          <li>
+            “Missing images” lists every code in the spreadsheet still without its question, mark scheme or
+            worked solution, with a CSV download. Drop just the spreadsheet to see what the site is missing.
+          </li>
           <li>Blank margins are trimmed and images saved as WebP, so they load quickly on phones.</li>
         </ul>
       </div>

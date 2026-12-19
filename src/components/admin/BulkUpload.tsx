@@ -138,6 +138,26 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
     return { plan, unmatched };
   }, [allFiles, sheetRows, topicByCode, existingByInternal]);
 
+  /**
+   * Every spreadsheet row with parts that are neither on the site nor in the
+   * files dropped now. Shrinks as images are added.
+   */
+  const missing = useMemo(() => {
+    const dropped = new Map(plan.map((r) => [r.key, r.files]));
+    const out: { internal: string; publicCode: string; kinds: AssetKind[] }[] = [];
+    for (const r of sheetRows) {
+      if (!r.internal_code) continue;
+      const key = r.internal_code.toLowerCase();
+      const onSite = existingByInternal.get(key);
+      const files = dropped.get(key);
+      const kinds = ASSET_KINDS.map((k) => k.kind).filter(
+        (k) => !onSite?.has(k) && !(files && files[k].length > 0),
+      );
+      if (kinds.length > 0) out.push({ internal: r.internal_code, publicCode: r.public_code || "", kinds });
+    }
+    return out.sort((a, b) => a.internal.localeCompare(b.internal, undefined, { numeric: true }));
+  }, [plan, sheetRows, existingByInternal]);
+
   /** Which parts this row would upload. */
   function partsToUpload(row: PlanRow): AssetKind[] {
     const withFiles = ASSET_KINDS.map((k) => k.kind).filter((k) => row.files[k].length > 0);
@@ -273,6 +293,8 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
           <p className="mt-2 break-words text-xs">{unmatched.join(", ")}</p>
         </details>
       )}
+
+      {sheetName && <MissingList missing={missing} />}
 
       {plan.length > 0 && (
         <>
@@ -426,4 +448,65 @@ async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
   }
   for (const e of entries) await walk(e);
   return out;
+}
+
+const SUFFIX: Record<AssetKind, string> = { question: "", mark_scheme: "_MS", solution: "_WS" };
+const SHORT: Record<AssetKind, string> = { question: "Question", mark_scheme: "Mark scheme", solution: "Worked solution" };
+
+function MissingList({ missing }: { missing: { internal: string; publicCode: string; kinds: AssetKind[] }[] }) {
+  if (missing.length === 0) {
+    return (
+      <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+        Nothing missing: every question in the spreadsheet has its question, mark scheme and worked solution.
+      </p>
+    );
+  }
+  function download() {
+    const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const lines = [
+      ["Internal code", "Public code", "Missing", "Files needed (public code)", "Files needed (internal code)"],
+      ...missing.map((m) => [
+        m.internal,
+        m.publicCode,
+        m.kinds.map((k) => SHORT[k]).join("; "),
+        m.publicCode ? m.kinds.map((k) => `${m.publicCode}${SUFFIX[k]}.png`).join("; ") : "",
+        m.kinds.map((k) => `${m.internal}${SUFFIX[k]}.png`).join("; "),
+      ]),
+    ];
+    const blob = new Blob([lines.map((l) => l.map(cell).join(",")).join("\r\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `missing-images-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  const count = (k: AssetKind) => missing.filter((m) => m.kinds.includes(k)).length;
+  return (
+    <details className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+      <summary className="cursor-pointer font-medium">
+        Missing images: {missing.length} question{missing.length === 1 ? "" : "s"} ({count("question")} question,{" "}
+        {count("mark_scheme")} mark scheme, {count("solution")} worked solution)
+      </summary>
+      <p className="mt-2">
+        Codes in the spreadsheet with parts that aren’t on the site and weren’t in the files you dropped. The list
+        shrinks as you add them.
+      </p>
+      <button
+        type="button"
+        onClick={download}
+        className="mt-3 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-medium hover:bg-amber-100"
+      >
+        Download list (CSV)
+      </button>
+      <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto">
+        {missing.map((m) => (
+          <li key={m.internal}>
+            <span className="font-mono">{m.internal}</span>
+            {m.publicCode && <span className="font-mono text-amber-700"> ({m.publicCode})</span>}:{" "}
+            {m.kinds.map((k) => SHORT[k]).join(", ")}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }
