@@ -16,14 +16,14 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   const { data } = await supabase
     .from("questions")
     .select(
-      "*, topics(id, name, sections(id, name))",
+      "*, topics(id, code, name, sections(id, name))",
     )
     .eq("id", questionId)
     .maybeSingle();
   if (!data) notFound();
 
   const q = data as Question & {
-    topics: { id: number; name: string; sections: { id: number; name: string } | null } | null;
+    topics: { id: number; code: string | null; name: string; sections: { id: number; name: string } | null } | null;
   };
 
   // Previous / next question in the same topic.
@@ -55,7 +55,7 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
           ...(q.topics?.sections
             ? [{ href: `/section/${q.topics.sections.id}`, label: q.topics.sections.name }]
             : []),
-          ...(q.topics ? [{ href: `/topic/${q.topics.id}`, label: q.topics.name }] : []),
+          ...(q.topics ? [{ href: `/topic/${q.topics.id}`, label: q.topics.code ? `${q.topics.code} ${q.topics.name}` : q.topics.name }] : []),
           { label: questionLabel(q) },
         ]}
       />

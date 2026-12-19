@@ -19,7 +19,7 @@ export default async function SectionPage({ params }: PageProps<"/section/[secti
 
   const { data: topicRows } = await supabase
     .from("topics")
-    .select("id, section_id, name, sort_order")
+    .select("id, section_id, code, name, sort_order")
     .eq("section_id", id)
     .order("sort_order");
   const topics = (topicRows ?? []) as Topic[];
@@ -42,7 +42,12 @@ export default async function SectionPage({ params }: PageProps<"/section/[secti
       <div className="space-y-8">
         {topics.map((topic) => (
           <section key={topic.id}>
-            <h2 className="mb-3 text-lg font-semibold">{topic.name}</h2>
+            <h2 className="mb-3 text-lg font-semibold">
+              {topic.code && (
+                <span className="mr-2 font-mono text-sm text-slate-500">{topic.code}</span>
+              )}
+              {topic.name}
+            </h2>
             <QuestionList questions={questions.filter((q) => q.topic_id === topic.id)} />
           </section>
         ))}
