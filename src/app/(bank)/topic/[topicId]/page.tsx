@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { QuestionList } from "@/components/QuestionList";
+import { AnswerViewer } from "@/components/AnswerViewer";
+import { ContentBlock } from "@/components/ContentBlock";
 import { createClient } from "@/lib/supabase/server";
-import { QUESTION_SUMMARY_COLUMNS, type QuestionSummary } from "@/lib/types";
+import { loadQuestionImages } from "@/lib/questionImages";
+import { QUESTION_SUMMARY_COLUMNS, questionLabel, type Question } from "@/lib/types";
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/topic/[topicId]">) {
   const { topicId } = await params;
@@ -23,13 +25,16 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   const { data } = await supabase
     .from("questions")
     // A question can sit in several chapters (question_topics).
-    .select(`${QUESTION_SUMMARY_COLUMNS}, question_topics!inner(topic_id)`)
+    .select(
+      `${QUESTION_SUMMARY_COLUMNS}, question_text, question_image, mark_scheme_text, mark_scheme_image, solution_text, solution_image, question_topics!inner(topic_id)`,
+    )
     .eq("question_topics.topic_id", id)
     .order("sort_order")
     .order("created_at");
-  const all = (data ?? []) as unknown as QuestionSummary[];
+  const all = (data ?? []) as unknown as Question[];
   const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
   const questions = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
+  const images = await loadQuestionImages(supabase, questions);
 
   return (
     <div>
@@ -68,7 +73,46 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
         </div>
       )}
 
-      <QuestionList questions={questions} />
+      {questions.length === 0 ? (
+        <p className="rounded-lg bg-slate-100 p-4 text-slate-600">No questions here yet.</p>
+      ) : (
+        <div className="space-y-6">
+          {questions.map((q, i) => {
+            const img = images.get(q.id)!;
+            const label = questionLabel(q);
+            return (
+              <article
+                key={q.id}
+                id={`q-${q.id}`}
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-semibold">
+                    <span className="mr-2 text-slate-400">{i + 1}.</span>
+                    <Link href={`/question/${q.id}`} className="hover:text-indigo-700 hover:underline">
+                      {label}
+                    </Link>
+                  </h2>
+                  {q.marks ? (
+                    <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-sm font-medium text-indigo-700">
+                      {q.marks} {q.marks === 1 ? "mark" : "marks"}
+                    </span>
+                  ) : null}
+                </div>
+                <ContentBlock text={q.question_text} images={img.question} alt={`Question ${label}`} lazy={i > 1} />
+                <AnswerViewer
+                  title={label}
+                  question={<ContentBlock text={q.question_text} images={img.question} alt="Question" lazy />}
+                  markScheme={
+                    <ContentBlock text={q.mark_scheme_text} images={img.mark_scheme} alt="Mark scheme" lazy />
+                  }
+                  solution={<ContentBlock text={q.solution_text} images={img.solution} alt="Worked solution" lazy />}
+                />
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
