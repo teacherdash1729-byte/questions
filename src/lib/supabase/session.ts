@@ -9,6 +9,17 @@ const PUBLIC_PATHS = ["/login", "/auth"];
  * sends anyone who is not signed in to /login.
  */
 export async function updateSession(request: NextRequest) {
+  // If Supabase sends the sign-in code to the wrong page (e.g. the home page,
+  // when the redirect URL isn't on its allow list), hand it to the callback.
+  const strayCode = request.nextUrl.searchParams.get("code");
+  if (strayCode && !request.nextUrl.pathname.startsWith("/auth/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.search = "";
+    url.searchParams.set("code", strayCode);
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
