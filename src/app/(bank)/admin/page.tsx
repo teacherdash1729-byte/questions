@@ -53,7 +53,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/bulk"
-            className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-harrow-600 px-4 py-2 font-medium text-white hover:bg-harrow-700"
           >
             Bulk upload
           </Link>
@@ -121,10 +121,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   </td>
                   <td className="px-3 py-2">{r.published ? "Yes" : "No"}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <Link href={`/question/${r.id}`} className="mr-3 text-indigo-600 hover:underline">
+                    <Link href={`/question/${r.id}`} className="mr-3 text-harrow-600 hover:underline">
                       View
                     </Link>
-                    <Link href={`/admin/upload?id=${r.id}`} className="mr-3 text-indigo-600 hover:underline">
+                    <Link href={`/admin/upload?id=${r.id}`} className="mr-3 text-harrow-600 hover:underline">
                       Edit
                     </Link>
                     <DeleteButton id={r.id} code={r.question_private?.internal_code ?? r.public_code ?? r.id} />

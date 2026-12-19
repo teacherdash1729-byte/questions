@@ -2,10 +2,33 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-garamond), Georgia, "Times New Roman", serif;
+}
+
+/* Harrow navy, used for the header, buttons and highlights. */
+@theme {
+  --color-harrow-50: #eef2f8;
+  --color-harrow-100: #dbe3ef;
+  --color-harrow-200: #b6c5dd;
+  --color-harrow-300: #8aa1c4;
+  --color-harrow-400: #5c77a3;
+  --color-harrow-500: #375283;
+  --color-harrow-600: #1d3767;
+  --color-harrow-700: #132a53;
+  --color-harrow-800: #0d1f40;
+  --color-harrow-900: #08152d;
 }
 
 body {
   font-family: var(--font-sans);
+}
+
+/* Traditional serif headings, as on the school's own pages. */
+h1,
+h2,
+.font-serif {
+  font-family: var(--font-serif);
+  letter-spacing: 0.005em;
 }
 
 /* Question text: Markdown + KaTeX */

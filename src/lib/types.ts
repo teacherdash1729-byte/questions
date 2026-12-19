@@ -13,6 +13,22 @@ export type Topic = {
   sort_order: number;
 };
 
+/** The four Pearson Edexcel A level Mathematics textbooks, in order. */
+export const PEARSON_BOOKS = [
+  { key: "P1", title: "Pure Mathematics Year 1/AS", year: 1 },
+  { key: "P2", title: "Pure Mathematics Year 2", year: 2 },
+  { key: "SM1", title: "Statistics and Mechanics Year 1/AS", year: 1 },
+  { key: "SM2", title: "Statistics and Mechanics Year 2", year: 2 },
+] as const;
+
+/** Which Pearson book a chapter code belongs to: P1, P2, SM1 or SM2. */
+export function pearsonBook(code: string | null) {
+  const info = chapterInfo(code);
+  if (!info) return null;
+  const key = info.book === "Pure" ? `P${info.year}` : `SM${info.year}`;
+  return PEARSON_BOOKS.find((b) => b.key === key) ?? null;
+}
+
 /** "P1-CH2" -> "Pure Year 1 · Chapter 2" style parts. */
 export function chapterInfo(code: string | null) {
   const m = code?.match(/^([PSM])([12])-CH(\d+)$/i);

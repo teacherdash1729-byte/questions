@@ -7,7 +7,7 @@ export function Breadcrumbs({ items }: { items: { href?: string; label: string }
         <span key={i}>
           {i > 0 && <span className="mx-1.5">/</span>}
           {item.href ? (
-            <Link href={item.href} className="hover:text-indigo-600 hover:underline">
+            <Link href={item.href} className="hover:text-harrow-600 hover:underline">
               {item.label}
             </Link>
           ) : (

@@ -236,7 +236,7 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
           setDragOver(false);
           await addFiles(await filesFromDrop(e.dataTransfer));
         }}
-        className={`rounded-2xl border-2 border-dashed p-8 text-center transition ${dragOver ? "border-indigo-500 bg-indigo-50" : "border-slate-300 bg-white"}`}
+        className={`rounded-2xl border-2 border-dashed p-8 text-center transition ${dragOver ? "border-harrow-500 bg-harrow-50" : "border-slate-300 bg-white"}`}
       >
         <p className="font-medium">Drop your png folder and 9MA0_Variant_Codes.xlsx here</p>
         <p className="mt-1 text-sm text-slate-500">or</p>
@@ -303,7 +303,7 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
               type="button"
               disabled={running || actionable.length === 0}
               onClick={uploadAll}
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-lg bg-harrow-600 px-5 py-2.5 font-medium text-white hover:bg-harrow-700 disabled:opacity-50"
             >
               {running ? "Uploading…" : `Upload ${actionable.length} question${actionable.length === 1 ? "" : "s"}`}
             </button>
@@ -314,7 +314,7 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
               {failed > 0 && <span className="text-red-600">{failed} failed.</span>}
             </span>
             {done > 0 && !running && (
-              <Link href="/admin" className="text-sm text-indigo-600 hover:underline">
+              <Link href="/admin" className="text-sm text-harrow-600 hover:underline">
                 See all questions
               </Link>
             )}
@@ -368,7 +368,7 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
                         ) : parts.length === 0 ? (
                           <span className="text-slate-500">Already uploaded: skip</span>
                         ) : r.existingKinds && !replace.has(r.key) ? (
-                          <span className="text-indigo-700">
+                          <span className="text-harrow-700">
                             Add missing: {parts.map((k) => ASSET_KINDS.find((a) => a.kind === k)!.label).join(", ")}
                           </span>
                         ) : r.existingKinds ? (

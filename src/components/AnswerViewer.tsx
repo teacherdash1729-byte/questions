@@ -109,7 +109,7 @@ export function AnswerViewer({
                       role="tab"
                       aria-selected={tab === t}
                       onClick={() => setTab(t)}
-                      className={`whitespace-nowrap rounded-md px-3 py-1 ${tab === t ? "bg-indigo-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
+                      className={`whitespace-nowrap rounded-md px-3 py-1 ${tab === t ? "bg-harrow-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}
                     >
                       {TAB_LABEL[t]}
                     </button>

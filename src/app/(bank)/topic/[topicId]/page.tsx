@@ -5,7 +5,7 @@ import { AnswerViewer } from "@/components/AnswerViewer";
 import { ContentBlock } from "@/components/ContentBlock";
 import { createClient } from "@/lib/supabase/server";
 import { loadQuestionImages } from "@/lib/questionImages";
-import { LEVELS, QUESTION_SUMMARY_COLUMNS, questionLabel, questionLevel, type Question } from "@/lib/types";
+import { chapterInfo, LEVELS, pearsonBook, QUESTION_SUMMARY_COLUMNS, questionLabel, questionLevel, type Question } from "@/lib/types";
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/topic/[topicId]">) {
   const { topicId } = await params;
@@ -32,6 +32,8 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     .eq("id", id)
     .maybeSingle<{ id: number; code: string | null; name: string; sections: { id: number; name: string } | null }>();
   if (!topic) notFound();
+  const book = pearsonBook(topic.code);
+  const info = chapterInfo(topic.code);
 
   const { data } = await supabase
     .from("questions")
@@ -63,21 +65,17 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     <div>
       <Breadcrumbs
         items={[
-          { href: "/", label: "Topics" },
-          ...(topic.sections
-            ? [{ href: `/section/${topic.sections.id}`, label: topic.sections.name }]
-            : []),
-          { label: topic.name },
+          { href: "/", label: "Chapters" },
+          ...(book ? [{ href: `/#${book.key.toLowerCase()}`, label: book.title }] : []),
+          { label: info ? `Chapter ${info.chapter}` : topic.name },
         ]}
       />
-      <h1 className="text-2xl font-bold sm:text-3xl">
-        {topic.code && (
-          <span className="mr-2 align-middle rounded-md bg-slate-100 px-2 py-0.5 font-mono text-base text-slate-600">
-            {topic.code}
-          </span>
-        )}
-        {topic.name}
-      </h1>
+      {book && info && (
+        <p className="text-xs font-semibold tracking-widest text-harrow-500 uppercase">
+          Pearson Edexcel · {book.title} · Chapter {info.chapter}
+        </p>
+      )}
+      <h1 className="text-3xl font-semibold text-harrow-800 sm:text-4xl">{topic.name}</h1>
       <p className="mt-1 mb-5 text-slate-600">
         {all.length} {all.length === 1 ? "question" : "questions"}
       </p>
@@ -132,7 +130,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
                     </Link>
                   </h2>
                   {q.marks ? (
-                    <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-sm font-medium text-indigo-700">
+                    <span className="rounded-full bg-harrow-100 px-2.5 py-0.5 text-sm font-medium text-harrow-700">
                       {q.marks} {q.marks === 1 ? "mark" : "marks"}
                     </span>
                   ) : null}
@@ -162,7 +160,7 @@ function FilterChip({ href, active, label }: { href: string; active: boolean; la
   return (
     <Link
       href={href}
-      className={`rounded-full border px-3 py-1 ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}`}
+      className={`rounded-full border px-3 py-1 ${active ? "border-harrow-600 bg-harrow-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}`}
     >
       {label}
     </Link>
