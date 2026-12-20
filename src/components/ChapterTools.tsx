@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { CHAPTER_COOKIE, DEPENDENCY_COOKIE, ORDER_COOKIE, SOW_ORDER } from "@/lib/chapterFilter";
+import { useState, useTransition } from "react";
+import { saveSyllabusOrder } from "@/app/(bank)/syllabus-actions";
+import { CHAPTER_COOKIE, DEPENDENCY_COOKIE, SOW_ORDER } from "@/lib/chapterFilter";
 
 export type ToolChapter = { code: string; book: string; chapter: number | null; name: string };
 export type FilterBook = { key: string; title: string; chapters: ToolChapter[] };
@@ -18,19 +19,22 @@ function setCookie(name: string, value: string | null) {
 
 /**
  * Two half-width buttons on the home page: "Choose your chapters" and
- * "Syllabus order". Each opens a panel below them. Choices are saved in
- * cookies on this device.
+ * "Syllabus order". Each opens a panel below them. Chapter choices are saved
+ * in cookies on this device; the syllabus order is the same for everyone and
+ * only admins can change it.
  */
 export function ChapterTools({
   books,
   selected,
   order,
   dependency,
+  canEditOrder,
 }: {
   books: FilterBook[];
   selected: string[] | null;
   order: string[];
   dependency: boolean;
+  canEditOrder: boolean;
 }) {
   const [open, setOpen] = useState<"chapters" | "order" | null>(null);
   const allCodes = books.flatMap((b) => b.chapters.map((c) => c.code));
@@ -48,7 +52,7 @@ export function ChapterTools({
         />
         <PanelButton
           label="Syllabus order"
-          detail={sameOrder(order, SOW_ORDER) ? "School scheme of work" : "Your own order"}
+          detail={sameOrder(order, SOW_ORDER) ? "School scheme of work" : "Set by your teacher"}
           open={open === "order"}
           onClick={() => toggle("order")}
         />
@@ -57,7 +61,7 @@ export function ChapterTools({
         <ChoosePanel books={books} selected={selected} dependency={dependency} onDone={() => setOpen(null)} />
       )}
       {open === "order" && (
-        <OrderPanel books={books} order={order} selected={selected} onDone={() => setOpen(null)} />
+        <OrderPanel books={books} order={order} selected={selected} canEdit={canEditOrder} onDone={() => setOpen(null)} />
       )}
     </div>
   );
@@ -201,14 +205,18 @@ function OrderPanel({
   books,
   order,
   selected,
+  canEdit,
   onDone,
 }: {
   books: FilterBook[];
   order: string[];
   selected: string[] | null;
+  canEdit: boolean;
   onDone: () => void;
 }) {
   const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const byCode = new Map(books.flatMap((b) => b.chapters).map((c) => [c.code, c]));
   const [list, setList] = useState(() => order.filter((c) => byCode.has(c)));
   const [dragging, setDragging] = useState<number | null>(null);
@@ -224,16 +232,23 @@ function OrderPanel({
     });
 
   function save(codes: string[] | null) {
-    setCookie(ORDER_COOKIE, codes === null ? null : codes.join(","));
-    onDone();
-    router.refresh();
+    start(async () => {
+      const res = await saveSyllabusOrder(codes);
+      if (res.error) return setError(res.error);
+      if (codes === null) setList(SOW_ORDER.filter((c) => byCode.has(c)));
+      onDone();
+      router.refresh();
+    });
   }
 
   return (
     <div className="mt-2 rounded-xl border border-slate-200 bg-white px-4 pt-3 pb-4 shadow-sm">
       <p className="mb-3 text-sm text-slate-600">
-        The order chapters are taught in, starting from the school scheme of work. Drag a chapter, or use the
-        arrows, to match your class. Covered chapters are the ones you chose plus everything above the gold
+        The order chapters are taught in, the same for everyone.{" "}
+        {canEdit
+          ? "As an admin you can drag a chapter, or use the arrows, to change it for every student. "
+          : "Your teacher sets it. "}
+        Covered chapters are the ones you chose plus everything above the gold
         line. With “Only questions I have been taught” ticked, questions that need any other chapter are hidden.
       </p>
       <ol className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
@@ -243,7 +258,7 @@ function OrderPanel({
           return (
             <li
               key={code}
-              draggable
+              draggable={canEdit}
               onDragStart={(e) => {
                 setDragging(i);
                 e.dataTransfer.effectAllowed = "move";
@@ -258,9 +273,11 @@ function OrderPanel({
               onDragEnd={() => setDragging(null)}
               className={`flex items-center gap-2 px-2 py-1.5 text-sm ${dragging === i ? "bg-gold-100" : chosen ? "bg-harrow-50" : "bg-white"} ${i === firstChosen && i > 0 ? "border-t-2 border-t-gold-500" : ""}`}
             >
-              <span className="cursor-grab px-1 text-slate-400 select-none" aria-hidden title="Drag to move">
-                ⠿
-              </span>
+              {canEdit && (
+                <span className="cursor-grab px-1 text-slate-400 select-none" aria-hidden title="Drag to move">
+                  ⠿
+                </span>
+              )}
               <span className="w-6 text-right text-xs text-slate-400 tabular-nums">{i + 1}</span>
               <span className={`w-10 shrink-0 rounded px-1 text-center text-xs font-semibold ${BOOK_STYLE[code[0]] ?? ""}`}>
                 {c.book}
@@ -269,24 +286,36 @@ function OrderPanel({
                 <span className="font-semibold text-slate-500">Ch {c.chapter ?? "?"}</span> {c.name}
                 {chosen && <span className="ml-2 text-xs text-harrow-600">✓ chosen</span>}
               </span>
-              <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${code} up`} className="rounded px-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
-                ↑
-              </button>
-              <button type="button" onClick={() => move(i, i + 1)} disabled={i === list.length - 1} aria-label={`Move ${code} down`} className="rounded px-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
-                ↓
-              </button>
+              {canEdit && (
+                <>
+                  <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={`Move ${code} up`} className="rounded px-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
+                    ↑
+                  </button>
+                  <button type="button" onClick={() => move(i, i + 1)} disabled={i === list.length - 1} aria-label={`Move ${code} down`} className="rounded px-1.5 text-slate-500 hover:bg-slate-100 disabled:opacity-30">
+                    ↓
+                  </button>
+                </>
+              )}
             </li>
           );
         })}
       </ol>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => save(list)} className="rounded-lg bg-harrow-700 px-5 py-2 text-sm font-medium text-white hover:bg-harrow-800">
-          Save this order
-        </button>
-        <button type="button" onClick={() => save(null)} className="text-sm text-slate-600 underline hover:text-harrow-700">
-          Reset to the school scheme of work
-        </button>
-      </div>
+      {canEdit && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => save(list)}
+            disabled={pending}
+            className="rounded-lg bg-harrow-700 px-5 py-2 text-sm font-medium text-white hover:bg-harrow-800 disabled:opacity-60"
+          >
+            {pending ? "Saving…" : "Save for everyone"}
+          </button>
+          <button type="button" onClick={() => save(null)} disabled={pending} className="text-sm text-slate-600 underline hover:text-harrow-700">
+            Reset to the school scheme of work
+          </button>
+          {error && <span className="text-sm text-red-700">{error}</span>}
+        </div>
+      )}
     </div>
   );
 }

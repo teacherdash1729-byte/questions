@@ -20,8 +20,8 @@ type PoolQuestion = { id: string; public_code: string | null; marks: number | nu
  */
 export default async function PapersPage({ searchParams }: PageProps<"/papers">) {
   const sp = await searchParams;
-  const { chosen, covered } = await readChapterPrefs();
   const supabase = await createClient();
+  const { chosen, covered } = await readChapterPrefs(supabase);
 
   const { data: topicRows } = await supabase.from("topics").select("id, code");
   const topicIds = ((topicRows ?? []) as { id: number; code: string | null }[])

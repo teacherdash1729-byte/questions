@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChapterTools, type FilterBook } from "@/components/ChapterTools";
+import { isAdmin } from "@/lib/admin";
 import { isCovered } from "@/lib/chapterFilter";
 import { questionChapterCodes, readChapterPrefs } from "@/lib/chapterPrefs";
 import { createClient } from "@/lib/supabase/server";
@@ -15,10 +16,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const year = sp.year === "1" || sp.year === "2" ? Number(sp.year) : null;
 
-  const prefs = await readChapterPrefs();
+  const supabase = await createClient();
+  const [prefs, admin] = await Promise.all([readChapterPrefs(supabase), isAdmin(supabase)]);
   const { chosen, covered } = prefs;
 
-  const supabase = await createClient();
   const [sectionsRes, topicsRes, countsRes] = await Promise.all([
     supabase.from("sections").select("id, name, description, sort_order").order("sort_order"),
     supabase.from("topics").select("id, section_id, code, name, sort_order").order("sort_order"),
@@ -90,6 +91,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             selected={chosen ? [...chosen] : null}
             order={prefs.order}
             dependency={prefs.dependency}
+            canEditOrder={admin}
           />
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
