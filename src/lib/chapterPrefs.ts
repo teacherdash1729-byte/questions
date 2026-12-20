@@ -4,7 +4,7 @@ import {
   CHAPTER_COOKIE,
   coveredChapters,
   DEPENDENCY_COOKIE,
-  ORDER_COOKIE,
+  ORDER_SETTING,
   parseChapterCookie,
   syllabusOrder,
 } from "./chapterFilter";
@@ -18,11 +18,17 @@ export type ChapterPrefs = {
   covered: Set<string> | null;
 };
 
-/** Reads the student's chapter cookies (server only). */
-export async function readChapterPrefs(allCodes?: string[]): Promise<ChapterPrefs> {
+/** The site-wide syllabus order an admin saved, or null if none yet. */
+export async function savedSyllabusOrder(supabase: SupabaseClient): Promise<string[] | null> {
+  const { data } = await supabase.from("site_settings").select("value").eq("key", ORDER_SETTING).maybeSingle();
+  return Array.isArray(data?.value) ? (data.value as string[]) : null;
+}
+
+/** Reads the student's chapter cookies and the site's syllabus order (server only). */
+export async function readChapterPrefs(supabase: SupabaseClient, allCodes?: string[]): Promise<ChapterPrefs> {
   const jar = await cookies();
   const chosen = parseChapterCookie(jar.get(CHAPTER_COOKIE)?.value);
-  const order = syllabusOrder(jar.get(ORDER_COOKIE)?.value, allCodes);
+  const order = syllabusOrder(await savedSyllabusOrder(supabase), allCodes);
   const dependency = jar.get(DEPENDENCY_COOKIE)?.value !== "0";
   const covered = chosen && dependency ? coveredChapters(chosen, order) : null;
   return { chosen, order, dependency, covered };

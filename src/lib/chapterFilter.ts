@@ -1,8 +1,10 @@
 /**
  * A student's chapter choices, kept in cookies so the server can filter:
  *  - qb_chapters: the chapters they chose (no cookie = every chapter)
- *  - qb_order:    their syllabus order (no cookie = the Harrow SoW order)
  *  - qb_dep:      "0" turns the "covered so far" rule off
+ *
+ * The syllabus order is site-wide: set by an admin (site_settings
+ * "syllabus_order"), or the Harrow SoW order until one is saved.
  *
  * Covered so far: the chosen chapters plus every chapter that comes before the
  * first chosen one in the syllabus order. A question is shown only when every
@@ -10,7 +12,7 @@
  * course only see questions they have been taught.
  */
 export const CHAPTER_COOKIE = "qb_chapters";
-export const ORDER_COOKIE = "qb_order";
+export const ORDER_SETTING = "syllabus_order";
 export const DEPENDENCY_COOKIE = "qb_dep";
 
 /**
@@ -47,10 +49,11 @@ export function parseChapterCookie(value: string | undefined): Set<string> | nul
  * The full syllabus order: the saved order (if any), with any chapter it
  * leaves out put back where the SoW has it, and any unknown codes dropped.
  */
-export function syllabusOrder(saved: string | undefined, allCodes: string[] = SOW_ORDER): string[] {
+export function syllabusOrder(saved: string | string[] | null | undefined, allCodes: string[] = SOW_ORDER): string[] {
   const known = new Set(allCodes.map((c) => c.toUpperCase()));
   const base = [...SOW_ORDER.filter((c) => known.has(c)), ...[...known].filter((c) => !SOW_ORDER.includes(c))];
-  const order = [...new Set(codesFrom(saved).filter((c) => known.has(c)))];
+  const savedCodes = Array.isArray(saved) ? saved.map((c) => String(c).toUpperCase()) : codesFrom(saved ?? undefined);
+  const order = [...new Set(savedCodes.filter((c) => known.has(c)))];
   for (const code of base) {
     if (order.includes(code)) continue;
     // Put a missing chapter after the chapter that comes before it in the SoW.

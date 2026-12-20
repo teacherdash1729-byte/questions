@@ -50,7 +50,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   // level in a new random order on every visit.
   const everything = (data ?? []) as unknown as Question[];
   // Hide questions that also need chapters the student hasn't covered yet.
-  const { covered } = await readChapterPrefs();
+  const { covered } = await readChapterPrefs(supabase);
   const tags = covered ? await questionChapterCodes(supabase, everything.map((q) => q.id)) : null;
   const taught = tags ? everything.filter((q) => isCovered(tags.get(q.id) ?? [], covered)) : everything;
   const hidden = everything.length - taught.length;
