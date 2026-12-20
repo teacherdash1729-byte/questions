@@ -46,22 +46,24 @@ export function storageFolder(code: string) {
   return code.trim().replace(/[^A-Za-z0-9._-]+/g, "_");
 }
 
-/** Accepts "P1-CH2", "P1 CH2", "P1-CH2-4" (lesson code) → "P1-CH2". */
-export function chapterCodeFrom(value: string): string | null {
-  const m = value.trim().match(/^([PSM])\s*([12])\s*[-_ ]?\s*CH\s*(\d+)/i);
-  return m ? `${m[1].toUpperCase()}${m[2]}-CH${Number(m[3])}` : null;
+/**
+ * Chapter refs anywhere in the text. Accepts "P1-CH2", "P1 CH2", "p1–ch2",
+ * "P1-CH2-4" (lesson code) → "P1-CH2". Book codes "SM1-CH9" / "SM2-CH5" are
+ * turned into the statistics or mechanics code for that chapter (SM1 ch 1-7
+ * are S1, ch 8+ are M1; SM2 ch 1-3 are S2, ch 4+ are M2).
+ */
+const CHAPTER_REF = /(?<![A-Z])(SM|[PSM])\s*([12])\s*[-_\u2010-\u2015\s]*\s*CH(?:APTER)?\s*\.?\s*(\d+)/gi;
+
+function chapterCodeOf(book: string, year: string, chapter: string): string {
+  const n = Number(chapter);
+  let letter = book.toUpperCase();
+  if (letter === "SM") letter = n <= (year === "1" ? 7 : 3) ? "S" : "M";
+  return `${letter}${year}-CH${n}`;
 }
 
-/** "P1-CH7, P1-CH4; P1-CH3" → ["P1-CH7", "P1-CH4", "P1-CH3"] */
+/** "P1-CH7, P1-CH4 and P1-CH3" → ["P1-CH7", "P1-CH4", "P1-CH3"] (any separators). */
 export function chapterCodesFrom(value: string): string[] {
-  return [
-    ...new Set(
-      value
-        .split(/[,;/\n]+/)
-        .map((v) => chapterCodeFrom(v))
-        .filter((v): v is string => Boolean(v)),
-    ),
-  ];
+  return [...new Set([...value.matchAll(CHAPTER_REF)].map((m) => chapterCodeOf(m[1], m[2], m[3])))];
 }
 
 /**
