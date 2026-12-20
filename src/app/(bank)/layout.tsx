@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { isAdmin } from "@/lib/admin";
+import { APP_VERSION } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function BankLayout({ children }: { children: React.ReactNode }) {
@@ -18,6 +19,7 @@ export default async function BankLayout({ children }: { children: React.ReactNo
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
           <img src="/pearson-logo-white.png" alt="Pearson" width={400} height={120} className="h-5 w-auto" />
           <span>Edexcel textbooks</span>
+          <span className="w-full text-harrow-300">Version {APP_VERSION}</span>
         </div>
       </footer>
     </>
