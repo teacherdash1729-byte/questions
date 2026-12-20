@@ -88,3 +88,14 @@ export function questionLevel(q: Pick<QuestionSummary, "difficulty" | "marks">):
   if (q.marks == null) return 2;
   return q.marks <= 4 ? 1 : q.marks <= 8 ? 2 : 3;
 }
+
+/**
+ * Easy questions first, then medium, then hard, in a fresh random order
+ * within each level every time.
+ */
+export function shuffleWithinLevels<T extends Pick<QuestionSummary, "difficulty" | "marks">>(questions: T[]): T[] {
+  return questions
+    .map((q) => ({ q, level: questionLevel(q), r: Math.random() }))
+    .sort((a, b) => a.level - b.level || a.r - b.r)
+    .map((x) => x.q);
+}

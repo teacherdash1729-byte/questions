@@ -11,12 +11,24 @@ export default async function BulkPage() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
 
+  // Supabase returns at most 1000 rows a request, so page through the
+  // uploaded questions; otherwise "skip already uploaded" breaks past 1000.
+  const loadExisting = async () => {
+    const all: unknown[] = [];
+    for (let from = 0; ; from += 1000) {
+      const res = await supabase
+        .from("question_private")
+        .select("internal_code, questions(public_code, question_assets(kind))")
+        .order("internal_code")
+        .range(from, from + 999);
+      if (res.error) return { data: all, error: res.error };
+      all.push(...(res.data ?? []));
+      if ((res.data ?? []).length < 1000) return { data: all, error: null };
+    }
+  };
   const [{ data: topics }, { data: rows, error }] = await Promise.all([
     supabase.from("topics").select("id, code"),
-    supabase
-      .from("question_private")
-      .select("internal_code, questions(public_code, question_assets(kind))")
-      .limit(10000),
+    loadExisting(),
   ]);
 
   const existing: ExistingQuestion[] = (

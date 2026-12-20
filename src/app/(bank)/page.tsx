@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { CodeSearch } from "@/components/CodeSearch";
+import { ChapterFilter, type FilterBook } from "@/components/ChapterFilter";
+import { CHAPTER_COOKIE, parseChapterCookie } from "@/lib/chapterFilter";
 import { createClient } from "@/lib/supabase/server";
 import { chapterInfo, PEARSON_BOOKS, pearsonBook, type Section, type Topic } from "@/lib/types";
 
@@ -13,6 +15,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const year = sp.year === "1" || sp.year === "2" ? Number(sp.year) : null;
 
+  const chosen = parseChapterCookie((await cookies()).get(CHAPTER_COOKIE)?.value);
+
   const supabase = await createClient();
   const [sectionsRes, topicsRes, countsRes] = await Promise.all([
     supabase.from("sections").select("id, name, description, sort_order").order("sort_order"),
@@ -25,9 +29,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   }
 
   const sections = (sectionsRes.data ?? []) as Section[];
-  const topics = ((topicsRes.data ?? []) as Topic[]).filter(
-    (t) => !year || chapterInfo(t.code)?.year === year,
+  const allTopics = ((topicsRes.data ?? []) as Topic[]).sort(
+    (a, b) => chapterSortKey(a) - chapterSortKey(b) || a.sort_order - b.sort_order,
   );
+  const topics = allTopics.filter(
+    (t) =>
+      (!year || chapterInfo(t.code)?.year === year) &&
+      (!chosen || (t.code && chosen.has(t.code.toUpperCase()))),
+  );
+  const filterBooks: FilterBook[] = PEARSON_BOOKS.map((book) => ({
+    key: book.key,
+    title: book.title,
+    chapters: allTopics
+      .filter((t) => t.code && pearsonBook(t.code)?.key === book.key)
+      .map((t) => ({ code: t.code!.toUpperCase(), chapter: chapterInfo(t.code)?.chapter ?? null, name: t.name })),
+  })).filter((b) => b.chapters.length > 0);
   const counts = new Map<number, number>(
     (countsRes.data ?? []).map((r: { topic_id: number; question_count: number }) => [
       r.topic_id,
@@ -48,14 +64,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <p className="mt-1 text-slate-600">
           Pick a chapter, try a question, then check the mark scheme and worked solution.
         </p>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CodeSearch />
-          <Link
-            href="/create-paper"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-gold-500 bg-white px-4 py-2 text-sm font-semibold text-harrow-800 shadow-sm hover:bg-gold-100"
-          >
-            📝 Create a question paper
-          </Link>
+        <div className="mt-4">
+          <ChapterFilter books={filterBooks} selected={chosen ? [...chosen] : null} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           {YEARS.map((y) => {
@@ -73,10 +83,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       </div>
 
+      {topics.length === 0 && (
+        <p className="rounded-lg bg-slate-100 p-4 text-slate-600">
+          None of your chosen chapters are in this year. Open “Choose your chapters” above to change them.
+        </p>
+      )}
+
       {PEARSON_BOOKS.filter((b) => !year || b.year === year).map((book) => {
-        const chapters = topics
-          .filter((t) => pearsonBook(t.code)?.key === book.key)
-          .sort((a, b) => chapterSortKey(a) - chapterSortKey(b) || a.sort_order - b.sort_order);
+        const chapters = topics.filter((t) => pearsonBook(t.code)?.key === book.key);
         if (chapters.length === 0) return null;
         return (
           <section key={book.key} id={book.key.toLowerCase()}>

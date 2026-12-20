@@ -5,7 +5,7 @@ import { AnswerViewer } from "@/components/AnswerViewer";
 import { ContentBlock } from "@/components/ContentBlock";
 import { createClient } from "@/lib/supabase/server";
 import { loadQuestionImages } from "@/lib/questionImages";
-import { chapterInfo, LEVELS, pearsonBook, QUESTION_SUMMARY_COLUMNS, questionLabel, questionLevel, type Question } from "@/lib/types";
+import { chapterInfo, LEVELS, pearsonBook, QUESTION_SUMMARY_COLUMNS, questionLevel, shuffleWithinLevels, type Question } from "@/lib/types";
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/topic/[topicId]">) {
   const { topicId } = await params;
@@ -44,15 +44,9 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     .eq("question_topics.topic_id", id)
     .order("sort_order")
     .order("created_at");
-  // Easiest first: level (set difficulty, else from marks), then fewest marks,
-  // then the manual sort order.
-  const all = ((data ?? []) as unknown as Question[]).sort(
-    (a, b) =>
-      questionLevel(a) - questionLevel(b) ||
-      (a.marks ?? 99) - (b.marks ?? 99) ||
-      a.sort_order - b.sort_order ||
-      questionLabel(a).localeCompare(questionLabel(b)),
-  );
+  // Easy, then medium, then hard (set difficulty, else from marks), each
+  // level in a new random order on every visit.
+  const all = shuffleWithinLevels((data ?? []) as unknown as Question[]);
   const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
   const inPaper = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
   const levelCount = (k: LevelKey) => inPaper.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === k).length;
