@@ -1,7 +1,7 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
-import { ChapterFilter, type FilterBook } from "@/components/ChapterFilter";
-import { CHAPTER_COOKIE, parseChapterCookie } from "@/lib/chapterFilter";
+import { ChapterTools, type FilterBook } from "@/components/ChapterTools";
+import { isCovered } from "@/lib/chapterFilter";
+import { questionChapterCodes, readChapterPrefs } from "@/lib/chapterPrefs";
 import { createClient } from "@/lib/supabase/server";
 import { chapterInfo, PEARSON_BOOKS, pearsonBook, type Section, type Topic } from "@/lib/types";
 
@@ -15,7 +15,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const year = sp.year === "1" || sp.year === "2" ? Number(sp.year) : null;
 
-  const chosen = parseChapterCookie((await cookies()).get(CHAPTER_COOKIE)?.value);
+  const prefs = await readChapterPrefs();
+  const { chosen, covered } = prefs;
 
   const supabase = await createClient();
   const [sectionsRes, topicsRes, countsRes] = await Promise.all([
@@ -42,7 +43,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     title: book.title,
     chapters: allTopics
       .filter((t) => t.code && pearsonBook(t.code)?.key === book.key)
-      .map((t) => ({ code: t.code!.toUpperCase(), chapter: chapterInfo(t.code)?.chapter ?? null, name: t.name })),
+      .map((t) => ({
+        code: t.code!.toUpperCase(),
+        book: t.code!.toUpperCase().split("-")[0],
+        chapter: chapterInfo(t.code)?.chapter ?? null,
+        name: t.name,
+      })),
   })).filter((b) => b.chapters.length > 0);
   const counts = new Map<number, number>(
     (countsRes.data ?? []).map((r: { topic_id: number; question_count: number }) => [
@@ -50,6 +56,20 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       r.question_count,
     ]),
   );
+  // With "only questions I have been taught", count only the questions whose
+  // chapters are all covered.
+  if (covered) {
+    const tags = await questionChapterCodes(supabase, null);
+    const idOf = new Map(allTopics.map((t) => [(t.code ?? "").toUpperCase(), t.id]));
+    counts.clear();
+    for (const codes of tags.values()) {
+      if (!isCovered(codes, covered)) continue;
+      for (const code of codes) {
+        const id = idOf.get(code);
+        if (id !== undefined) counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+  }
 
   if (sections.length === 0) {
     return (
@@ -65,7 +85,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           Pick a chapter, try a question, then check the mark scheme and worked solution.
         </p>
         <div className="mt-4">
-          <ChapterFilter books={filterBooks} selected={chosen ? [...chosen] : null} />
+          <ChapterTools
+            books={filterBooks}
+            selected={chosen ? [...chosen] : null}
+            order={prefs.order}
+            dependency={prefs.dependency}
+          />
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           {YEARS.map((y) => {
