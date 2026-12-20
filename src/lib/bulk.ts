@@ -110,11 +110,19 @@ export function rowsToObjects(rows: unknown[][]): SheetRow[] {
   if (nonEmpty.length === 0) return [];
   const headers = nonEmpty[0].map((h) => {
     const k = String(h ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    // "Chapter 1", "Chapter 2", "Chapter refs 2"… all feed the chapters list.
+    if (k.startsWith("chapter")) return "chapters";
     return HEADER_ALIASES[k] ?? k;
   });
-  return nonEmpty.slice(1).map((r) =>
-    Object.fromEntries(headers.map((h, i) => [h, cellText(r[i])])),
-  );
+  return nonEmpty.slice(1).map((r) => {
+    const row: SheetRow = {};
+    headers.forEach((h, i) => {
+      const v = cellText(r[i]);
+      if (h === "chapters") row.chapters = [row.chapters, v].filter(Boolean).join(", ");
+      else row[h] = v;
+    });
+    return row;
+  });
 }
 
 function cellText(v: unknown): string {

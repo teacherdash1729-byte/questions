@@ -127,7 +127,8 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
       }
 
       if (!s) row.problems.push("Not in the spreadsheet");
-      else if (row.chapterCodes.length === 0) row.problems.push("No chapter refs");
+      else if (row.chapterCodes.length === 0)
+        row.problems.push(s.chapters ? `Can't read chapter refs "${s.chapters}"` : "No chapter refs");
       else if (row.topicIds.length < row.chapterCodes.length) {
         const unknown = row.chapterCodes.filter((c) => !topicByCode.has(c.toUpperCase()));
         row.problems.push(`Unknown chapter ${unknown.join(", ")}`);
