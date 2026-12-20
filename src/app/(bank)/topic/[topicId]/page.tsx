@@ -14,18 +14,9 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   const id = Number(topicId);
   if (!Number.isInteger(id)) notFound();
   const sp = await searchParams;
-  const paperFilter = typeof sp.paper === "string" ? sp.paper : null;
   const levelFilter = LEVEL_KEYS.find((k) => k === sp.level) ?? null;
-  /** Link to this page with one filter changed, keeping the other. */
-  const href = (change: { paper?: string | null; level?: string | null }) => {
-    const q = new URLSearchParams();
-    const paper = "paper" in change ? change.paper : paperFilter;
-    const level = "level" in change ? change.level : levelFilter;
-    if (paper) q.set("paper", paper);
-    if (level) q.set("level", level);
-    const qs = q.toString();
-    return `/topic/${id}${qs ? `?${qs}` : ""}`;
-  };
+  /** Link to this page with the level filter changed. */
+  const href = ({ level }: { level: string | null }) => `/topic/${id}${level ? `?level=${level}` : ""}`;
 
   const supabase = await createClient();
   const { data: topic } = await supabase
@@ -55,12 +46,10 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
   const taught = tags ? everything.filter((q) => isCovered(tags.get(q.id) ?? [], covered)) : everything;
   const hidden = everything.length - taught.length;
   const all = shuffleWithinLevels(taught);
-  const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
-  const inPaper = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
-  const levelCount = (k: LevelKey) => inPaper.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === k).length;
+  const levelCount = (k: LevelKey) => all.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === k).length;
   const questions = levelFilter
-    ? inPaper.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === levelFilter)
-    : inPaper;
+    ? all.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === levelFilter)
+    : all;
   const images = await loadQuestionImages(supabase, questions);
 
   return (
@@ -95,7 +84,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
 
       {all.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2 text-sm">
-          <FilterChip href={href({ level: null })} active={!levelFilter} label={`All (${inPaper.length})`} />
+          <FilterChip href={href({ level: null })} active={!levelFilter} label={`All (${all.length})`} />
           {LEVEL_KEYS.map((k, i) => (
             <FilterChip
               key={k}
@@ -103,15 +92,6 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
               active={levelFilter === k}
               label={`${LEVELS[(i + 1) as 1 | 2 | 3].label} (${levelCount(k)})`}
             />
-          ))}
-        </div>
-      )}
-
-      {papers.length > 1 && (
-        <div className="mb-4 flex flex-wrap gap-2 text-sm">
-          <FilterChip href={href({ paper: null })} active={!paperFilter} label="All papers" />
-          {papers.map((p) => (
-            <FilterChip key={p} href={href({ paper: p })} active={paperFilter === p} label={p} />
           ))}
         </div>
       )}
