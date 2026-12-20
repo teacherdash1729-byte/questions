@@ -4,6 +4,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AnswerViewer } from "@/components/AnswerViewer";
 import { ContentBlock } from "@/components/ContentBlock";
 import { createClient } from "@/lib/supabase/server";
+import { isCovered } from "@/lib/chapterFilter";
+import { questionChapterCodes, readChapterPrefs } from "@/lib/chapterPrefs";
 import { loadQuestionImages } from "@/lib/questionImages";
 import { chapterInfo, LEVELS, pearsonBook, QUESTION_SUMMARY_COLUMNS, questionLevel, shuffleWithinLevels, type Question } from "@/lib/types";
 
@@ -46,7 +48,13 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
     .order("created_at");
   // Easy, then medium, then hard (set difficulty, else from marks), each
   // level in a new random order on every visit.
-  const all = shuffleWithinLevels((data ?? []) as unknown as Question[]);
+  const everything = (data ?? []) as unknown as Question[];
+  // Hide questions that also need chapters the student hasn't covered yet.
+  const { covered } = await readChapterPrefs();
+  const tags = covered ? await questionChapterCodes(supabase, everything.map((q) => q.id)) : null;
+  const taught = tags ? everything.filter((q) => isCovered(tags.get(q.id) ?? [], covered)) : everything;
+  const hidden = everything.length - taught.length;
+  const all = shuffleWithinLevels(taught);
   const papers = [...new Set(all.map((q) => q.paper).filter((p): p is string => Boolean(p)))].sort();
   const inPaper = paperFilter ? all.filter((q) => q.paper === paperFilter) : all;
   const levelCount = (k: LevelKey) => inPaper.filter((q) => LEVEL_KEYS[questionLevel(q) - 1] === k).length;
@@ -74,6 +82,15 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
       <h1 className="text-3xl font-semibold text-harrow-800 sm:text-4xl">{topic.name}</h1>
       <p className="mt-1 mb-5 text-slate-600">
         {all.length} {all.length === 1 ? "question" : "questions"}
+        {hidden > 0 && (
+          <span className="block text-sm">
+            {hidden} more {hidden === 1 ? "needs" : "need"} chapters you haven’t covered yet (see{" "}
+            <Link href="/" className="underline hover:text-harrow-700">
+              Choose your chapters
+            </Link>
+            ).
+          </span>
+        )}
       </p>
 
       {all.length > 0 && (

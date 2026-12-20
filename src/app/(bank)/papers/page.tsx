@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CodeSearch } from "@/components/CodeSearch";
-import { CHAPTER_COOKIE, parseChapterCookie } from "@/lib/chapterFilter";
+import { isCovered } from "@/lib/chapterFilter";
+import { questionChapterCodes, readChapterPrefs } from "@/lib/chapterPrefs";
 import { createClient } from "@/lib/supabase/server";
 import { shuffleWithinLevels } from "@/lib/types";
 
@@ -20,7 +20,7 @@ type PoolQuestion = { id: string; public_code: string | null; marks: number | nu
  */
 export default async function PapersPage({ searchParams }: PageProps<"/papers">) {
   const sp = await searchParams;
-  const chosen = parseChapterCookie((await cookies()).get(CHAPTER_COOKIE)?.value);
+  const { chosen, covered } = await readChapterPrefs();
   const supabase = await createClient();
 
   const { data: topicRows } = await supabase.from("topics").select("id, code");
@@ -31,7 +31,12 @@ export default async function PapersPage({ searchParams }: PageProps<"/papers">)
   const make = SIZES.find((n) => String(n) === sp.make);
   let notEnough = false;
   if (make) {
-    const pool = await questionsIn(supabase, chosen ? topicIds : null);
+    let pool = await questionsIn(supabase, chosen ? topicIds : null);
+    if (covered) {
+      // Only questions whose chapters have all been taught.
+      const tags = await questionChapterCodes(supabase, null);
+      pool = pool.filter((q) => isCovered(tags.get(q.id) ?? [], covered));
+    }
     if (pool.length === 0) {
       notEnough = true;
     } else {
@@ -62,7 +67,7 @@ export default async function PapersPage({ searchParams }: PageProps<"/papers">)
           ) : (
             <>every chapter</>
           )}
-          , easy first, then medium, then hard. You get the mark scheme and worked solutions too.
+          {covered && ", using only chapters you have covered"}, easy first, then medium, then hard. You get the mark scheme and worked solutions too.
         </p>
         <form action="/papers" method="get" className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-sm text-harrow-100">How many questions?</span>
@@ -80,7 +85,7 @@ export default async function PapersPage({ searchParams }: PageProps<"/papers">)
         </form>
         {notEnough && (
           <p role="alert" className="mt-3 rounded-lg bg-white/10 p-2 text-sm">
-            There are no questions in your chosen chapters yet. Choose more chapters on the home page.
+            No questions match your chosen chapters yet. Choose more chapters, or change your syllabus order, on the home page.
           </p>
         )}
         <p className="mt-3 text-sm text-harrow-200">
