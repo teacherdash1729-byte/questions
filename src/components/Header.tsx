@@ -1,15 +1,7 @@
 import Link from "next/link";
 import { SITE_TITLE } from "@/lib/site";
 
-export function Header({
-  email,
-  name,
-  admin = false,
-}: {
-  email: string | null;
-  name: string | null;
-  admin?: boolean;
-}) {
+export function Header() {
   return (
     <header className="sticky top-0 z-10 border-b-4 border-gold-500 bg-harrow-700 text-white">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
@@ -29,17 +21,6 @@ export function Header({
           <Link href="/papers" className="rounded-md px-2 py-1 text-harrow-50 hover:bg-white/10">
             Papers
           </Link>
-          {admin && (
-            <Link href="/admin" className="rounded-md px-2 py-1 font-medium text-white underline decoration-gold-500 underline-offset-4 hover:bg-white/10">
-              Admin
-            </Link>
-          )}
-          <span
-            className="hidden max-w-48 truncate text-harrow-200 md:inline"
-            title={email ?? undefined}
-          >
-            {name ?? email}
-          </span>
           <form action="/auth/signout" method="post">
             <button
               type="submit"
