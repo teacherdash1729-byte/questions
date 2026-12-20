@@ -94,13 +94,23 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         if (chapters.length === 0) return null;
         return (
           <section key={book.key} id={book.key.toLowerCase()}>
-            <div className="mb-3 border-b-2 border-gold-300 pb-1">
-              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-gold-700 uppercase">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-                <img src="/pearson-logo.png" alt="Pearson" width={400} height={120} className="h-4 w-auto" />
-                Edexcel
-              </p>
-              <h2 className="text-2xl font-semibold text-harrow-800">{book.title}</h2>
+            <div className="mb-3 flex items-end gap-4 border-b-2 border-gold-300 pb-2">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small static book cover */}
+              <img
+                src={`/books/${book.key.toLowerCase()}.webp`}
+                alt={`${book.title} textbook cover`}
+                width={320}
+                height={435}
+                className="h-24 w-auto shrink-0 rounded-sm shadow-md ring-1 ring-black/10 sm:h-32"
+              />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-gold-700 uppercase">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+                  <img src="/pearson-logo.png" alt="Pearson" width={400} height={120} className="h-4 w-auto" />
+                  Edexcel
+                </p>
+                <h2 className="text-2xl font-semibold text-harrow-800">{book.title}</h2>
+              </div>
             </div>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {chapters.map((topic) => {
