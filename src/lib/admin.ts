@@ -23,3 +23,6 @@ export type QuestionAsset = {
   width: number | null;
   height: number | null;
 };
+
+/** What an admin must type to delete every question. */
+export const DELETE_ALL_PHRASE = "DELETE ALL";

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { AnswerViewer } from "@/components/AnswerViewer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContentBlock } from "@/components/ContentBlock";
-import type { AssetKind } from "@/lib/admin";
+import { DeleteButton } from "@/components/admin/DeleteButton";
+import { isAdmin, type AssetKind } from "@/lib/admin";
 import { loadQuestionImages } from "@/lib/questionImages";
 import { createClient } from "@/lib/supabase/server";
 import { pearsonBook, questionLabel, questionSource, type Question } from "@/lib/types";
@@ -41,7 +42,8 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
   const prevId = index > 0 ? ids[index - 1] : null;
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : null;
 
-  const images = (await loadQuestionImages(supabase, [q])).get(q.id)!;
+  const [imageMap, admin] = await Promise.all([loadQuestionImages(supabase, [q]), isAdmin(supabase)]);
+  const images = imageMap.get(q.id)!;
   const imagesFor = (kind: AssetKind) => images[kind];
 
   const source = questionSource(q);
@@ -67,6 +69,19 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
           <div>
             <h1 className="text-xl font-bold sm:text-2xl">{questionLabel(q)}</h1>
             {q.title && source && <p className="mt-1 text-sm text-slate-500">{source}</p>}
+            {admin && (
+              <p className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                <span className="rounded bg-gold-100 px-1.5 text-xs font-semibold text-gold-700">Admin</span>
+                <Link href={`/admin/upload?id=${q.id}`} className="text-harrow-600 hover:underline">
+                  Edit
+                </Link>
+                <DeleteButton
+                  id={q.id}
+                  code={q.public_code ?? q.id}
+                  redirectTo={q.topics ? `/topic/${q.topics.id}` : "/admin"}
+                />
+              </p>
+            )}
           </div>
           {q.marks ? (
             <span className="rounded-full bg-harrow-100 px-3 py-1 text-sm font-medium text-harrow-700">

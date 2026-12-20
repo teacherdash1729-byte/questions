@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DeleteAllButton } from "@/components/admin/DeleteAllButton";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { ASSET_KINDS, isAdmin, type AssetKind } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +34,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     )
     .order("created_at", { ascending: false })
     .limit(500);
-  const { data, error } = await query;
+  const [{ data, error }, { count: total }] = await Promise.all([
+    query,
+    supabase.from("questions").select("id", { count: "exact", head: true }),
+  ]);
   const needle = q.toLowerCase();
   const rows = ((data ?? []) as unknown as Row[]).filter(
     (r) =>
@@ -48,7 +52,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">Questions</h1>
-          <p className="text-slate-600">{rows.length} shown. Only admins see this page.</p>
+          <p className="text-slate-600">
+            {rows.length} shown of {total ?? rows.length}. Only admins see this page.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -142,6 +148,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           </tbody>
         </table>
       </div>
+      <DeleteAllButton total={total ?? 0} />
     </div>
   );
 }
