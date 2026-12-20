@@ -58,7 +58,7 @@ export function ChapterFilter({ books, selected }: { books: FilterBook[]; select
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <span className="font-medium text-harrow-800">
-          🎯 Choose your chapters
+          Choose your chapters
           <span className="ml-2 text-sm font-normal text-slate-500">
             {filtering ? `Showing ${shownCount} of ${allCodes.length} chapters` : `Showing all ${allCodes.length} chapters`}
           </span>
