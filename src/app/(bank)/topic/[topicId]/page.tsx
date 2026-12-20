@@ -151,11 +151,11 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/to
                 <ContentBlock text={q.question_text} images={img.question} alt={label} lazy={i > 1} />
                 <AnswerViewer
                   title={label}
-                  question={<ContentBlock text={q.question_text} images={img.question} alt="Question" lazy />}
+                  question={<ContentBlock text={q.question_text} images={img.question} alt="Question" />}
                   markScheme={
-                    <ContentBlock text={q.mark_scheme_text} images={img.mark_scheme} alt="Mark scheme" lazy />
+                    <ContentBlock text={q.mark_scheme_text} images={img.mark_scheme} alt="Mark scheme" />
                   }
-                  solution={<ContentBlock text={q.solution_text} images={img.solution} alt="Worked solution" lazy />}
+                  solution={<ContentBlock text={q.solution_text} images={img.solution} alt="Worked solution" />}
                 />
               </article>
             );

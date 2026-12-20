@@ -152,9 +152,9 @@ export default async function PaperPage({ searchParams }: PageProps<"/create-pap
                   <ContentBlock text={q.question_text} images={img.question} alt={label} lazy={i > 1} />
                   <AnswerViewer
                     title={label}
-                    question={<ContentBlock text={q.question_text} images={img.question} alt="Question" lazy />}
-                    markScheme={<ContentBlock text={q.mark_scheme_text} images={img.mark_scheme} alt="Mark scheme" lazy />}
-                    solution={<ContentBlock text={q.solution_text} images={img.solution} alt="Worked solution" lazy />}
+                    question={<ContentBlock text={q.question_text} images={img.question} alt="Question" />}
+                    markScheme={<ContentBlock text={q.mark_scheme_text} images={img.mark_scheme} alt="Mark scheme" />}
+                    solution={<ContentBlock text={q.solution_text} images={img.solution} alt="Worked solution" />}
                   />
                 </article>
               );
