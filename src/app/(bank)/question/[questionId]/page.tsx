@@ -101,7 +101,6 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
             text={q.mark_scheme_text}
             images={imagesFor("mark_scheme")}
             alt="Mark scheme"
-            lazy
           />
         }
         solution={
@@ -109,7 +108,6 @@ export default async function QuestionPage({ params }: PageProps<"/question/[que
             text={q.solution_text}
             images={imagesFor("solution")}
             alt="Worked solution"
-            lazy
           />
         }
       />

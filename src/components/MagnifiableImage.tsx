@@ -12,7 +12,7 @@ const MAX_LENS = 260; // lens diameter in px, smaller on narrow images
  * and scroll as normal.
  */
 export function MagnifiableImage({
-  src,
+  src: givenSrc,
   alt,
   width,
   height,
@@ -26,6 +26,9 @@ export function MagnifiableImage({
 }) {
   const img = useRef<HTMLImageElement>(null);
   const [on, setOn] = useState(false);
+  // If an image fails (a dropped connection, say), ask for it once more.
+  const [retried, setRetried] = useState(false);
+  const src = retried ? `${givenSrc}${givenSrc.includes("?") ? "&" : "?"}retry=1` : givenSrc;
   const [lens, setLens] = useState<{ x: number; y: number; w: number; h: number; touch: boolean } | null>(null);
 
   function move(e: React.PointerEvent) {
@@ -53,6 +56,7 @@ export function MagnifiableImage({
         loading={lazy ? "lazy" : "eager"}
         decoding="async"
         draggable={false}
+        onError={() => !retried && setRetried(true)}
         onPointerDown={(e) => {
           if (!on) return;
           e.currentTarget.setPointerCapture(e.pointerId);

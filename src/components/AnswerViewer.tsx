@@ -25,9 +25,14 @@ export function AnswerViewer({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<Tab>("mark_scheme");
+  // The pop-up's images are only put on the page the first time it opens, so
+  // a chapter page doesn't fetch every mark scheme up front, and each one
+  // loads straight away (not lazily) once the pop-up is showing.
+  const [opened, setOpened] = useState(false);
 
   function open(t: Tab) {
     setTab(t);
+    setOpened(true);
     dialog.current?.showModal();
   }
 
@@ -89,7 +94,7 @@ export function AnswerViewer({
               <div className="flex h-12 shrink-0 items-center bg-slate-50 px-4 text-sm font-semibold text-slate-700">
                 Question
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{question}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{opened && question}</div>
             </section>
 
             <section className="flex min-h-0 flex-col">
@@ -118,10 +123,10 @@ export function AnswerViewer({
               </div>
               {/* Both stay mounted so each keeps its scroll position and loaded images. */}
               <div hidden={tab !== "mark_scheme"} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-                {markScheme}
+                {opened && markScheme}
               </div>
               <div hidden={tab !== "solution"} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-                {solution}
+                {opened && solution}
               </div>
             </section>
           </div>
