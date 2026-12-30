@@ -166,9 +166,16 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
     return withFiles.filter((k) => !row.existingKinds!.has(k));
   }
 
-  const actionable = plan.filter((r) => r.problems.length === 0 && partsToUpload(r).length > 0);
+  // Rows already saved in this run are left out, so pressing Upload again after
+  // a failure only retries what is left.
+  const actionable = plan.filter(
+    (r) => r.problems.length === 0 && partsToUpload(r).length > 0 && progress[r.key]?.state !== "done",
+  );
   const skipped = plan.filter((r) => r.problems.length === 0 && partsToUpload(r).length === 0);
   const problems = plan.filter((r) => r.problems.length > 0);
+  /** Rows "Replace all" ticks: already on the site and ready to upload. */
+  const replaceable = plan.filter((r) => r.existingKinds && r.problems.length === 0);
+  const replacing = replaceable.filter((r) => replace.has(r.key)).length;
 
   async function uploadAll() {
     setRunning(true);
@@ -321,6 +328,29 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
             )}
           </div>
 
+          {replaceable.length > 0 && (
+            <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+              <input
+                type="checkbox"
+                disabled={running}
+                checked={replacing === replaceable.length}
+                ref={(el) => {
+                  if (el) el.indeterminate = replacing > 0 && replacing < replaceable.length;
+                }}
+                onChange={(e) => setReplace(e.target.checked ? new Set(replaceable.map((r) => r.key)) : new Set())}
+                className="mt-0.5 h-4 w-4"
+              />
+              <span>
+                <span className="font-medium">Replace all</span> ({replacing} of {replaceable.length} already on the site
+                ticked)
+                <span className="block text-slate-500">
+                  Only the parts you dropped are replaced. If you drop just worked solutions, the questions and mark
+                  schemes stay as they are.
+                </span>
+              </span>
+            </label>
+          )}
+
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-slate-600">
@@ -373,7 +403,9 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
                             Add missing: {parts.map((k) => ASSET_KINDS.find((a) => a.kind === k)!.label).join(", ")}
                           </span>
                         ) : r.existingKinds ? (
-                          <span className="text-amber-700">Replace all parts</span>
+                          <span className="text-amber-700">
+                            Replace: {parts.map((k) => ASSET_KINDS.find((a) => a.kind === k)!.label).join(", ")}
+                          </span>
                         ) : (
                           <span className="text-emerald-700">New</span>
                         )}
@@ -404,7 +436,7 @@ export function BulkUpload({ chapters, existing }: { chapters: Chapter[]; existi
             </table>
           </div>
           <p className="text-xs text-slate-500">
-            Questions already on the site are skipped. Tick Replace to upload one again.
+            Questions already on the site are skipped. Tick Replace to upload one again, or Replace all for every one.
           </p>
         </>
       )}
