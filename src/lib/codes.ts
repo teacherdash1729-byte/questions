@@ -2,10 +2,10 @@
  * Question codes.
  *   internal (hidden) code: S19MA01Q1v1-2  = Summer 2019, 9MA0 Paper 1, Q1, variant type 1, number 2
  *   parent past-paper code: S19MA01Q1
- *   public code:            PWC-5NS        = what students see
+ *   public code:            EDEAL0001      = what students see (older style: PWC-5NS)
  */
 const INTERNAL = /^([A-Z])(\d{2})MA0([1-3])Q(\d+[A-Z]?)(?:V(\d+)-(\d+))?$/i;
-const PUBLIC = /^[A-Z0-9]{3}-[A-Z0-9]{3}$/i;
+const PUBLIC = /^(?:[A-Z0-9]{3}-[A-Z0-9]{3}|[A-Z]{4,}\d{4,})$/i;
 
 const SERIES: Record<string, string> = { S: "Summer", J: "June", N: "November", O: "October", M: "May" };
 
@@ -68,21 +68,24 @@ export function chapterCodesFrom(value: string): string[] {
 
 /**
  * Tidies a public code as someone might type it: "jda55t", "JDA 55T",
- * "jda-55t" → "JDA-55T". Returns null if it is not a public code.
+ * "jda-55t" → "JDA-55T"; "edeal 0001", "EDEAL-0001" → "EDEAL0001".
+ * Returns null if it is not a public code.
  */
 export function normalisePublicCode(raw: string): string | null {
   const s = raw.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "");
-  return s.length === 6 ? `${s.slice(0, 3)}-${s.slice(3)}` : null;
+  const code = s.length === 6 ? `${s.slice(0, 3)}-${s.slice(3)}` : s;
+  return isPublicCode(code) ? code : null;
 }
 
 /** Splits a typed list of public codes (commas, spaces or new lines). */
 export function publicCodesFrom(text: string): { codes: string[]; invalid: string[] } {
   const codes: string[] = [];
   const invalid: string[] = [];
-  // Allow "JDA 55T" as one code: join a 3-character pair split by a space.
+  // Allow "JDA 55T" and "EDEAL 0001" as one code: join the two halves.
   const parts = text
     .toUpperCase()
     .replace(/\b([A-Z0-9]{3})\s+([A-Z0-9]{3})\b/g, "$1-$2")
+    .replace(/\b([A-Z]{4,})\s+(\d{4,})\b/g, "$1$2")
     .split(/[\s,;]+/)
     .filter(Boolean);
   for (const part of parts) {

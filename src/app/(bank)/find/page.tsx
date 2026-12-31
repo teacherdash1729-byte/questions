@@ -15,7 +15,7 @@ export default async function FindPage({ searchParams }: PageProps<"/find">) {
 
   let message: string | null = null;
   if (typed && !code) {
-    message = `“${typed}” is not a question code. Codes have six letters or numbers, like JDA-55T.`;
+    message = `“${typed}” is not a question code. Codes look like EDEAL0001 or JDA-55T.`;
   } else if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -31,7 +31,7 @@ export default async function FindPage({ searchParams }: PageProps<"/find">) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold text-harrow-800 sm:text-3xl">Find a question</h1>
-      <p className="text-slate-600">Type the code of a question, for example JDA-55T.</p>
+      <p className="text-slate-600">Type the code of a question, for example EDEAL0001.</p>
       <CodeSearch defaultValue={typed} autoFocus />
       {message && (
         <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

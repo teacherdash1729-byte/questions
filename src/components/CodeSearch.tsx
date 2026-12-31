@@ -10,7 +10,7 @@ export function CodeSearch({ defaultValue = "", autoFocus = false }: { defaultVa
         name="q"
         defaultValue={defaultValue}
         autoFocus={autoFocus}
-        placeholder="Question code, e.g. JDA-55T"
+        placeholder="Question code, e.g. EDEAL0001"
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
