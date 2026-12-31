@@ -78,7 +78,7 @@ export default async function PaperPage({ searchParams }: PageProps<"/create-pap
             rows={3}
             required
             defaultValue={codes.length ? codes.join(", ") : typed}
-            placeholder="e.g. JDA-55T, T9U-UTK, PWC-5NS"
+            placeholder="e.g. EDEAL0001, EDEAL0002, JDA-55T"
             spellCheck={false}
             autoCapitalize="characters"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm uppercase placeholder:font-sans placeholder:normal-case focus:border-harrow-500 focus:ring-2 focus:ring-harrow-200 focus:outline-none"
